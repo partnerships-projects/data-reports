@@ -38,11 +38,11 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 |---|---|
 | Skills | `.claude/skills/[skill]/SKILL.md`. Type / to see them |
 | Templates | `templates/` |
-| Reference lists (section catalogue, intake questions, data limits) | `reference/` |
+| Reference lists (intake questions, data limits; standard definitions and the section catalogue to come) | `reference/` |
 | Made-up examples | `examples/` |
 | A report's plan, scripts and page code | Its own private repo. Data files stay out of git |
 | A report's page | One Vercel project per report, deployed from that repo, with a password. Dona's Vercel account while testing |
-| A report's workbook and methodology | A Google Sheet and a Google Doc in the report's own folder, inside the Drive folder "Data reports" shared with the team |
+| A report's brief, workbook and methodology | Google Docs and a Google Sheet in the report's own folder: Drive folder "Data reports" (shared with the team), then the client, then the report |
 | A report's links | The "Where it lives" table in its plan |
 | ClickHouse rules and schemas | partnerships-projects/clickhouse-queries `CLAUDE.md` |
 
@@ -57,6 +57,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-09 | First version covers insight reports and brand mentions by tier | 5 of 8 past jobs |
 | 2026-12-09 | Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no | Dona: custom pulls with the data team are always open |
 | 2026-12-09 | Pages are hosted in Dona's Vercel account while testing. Workbook and methodology live in one Drive folder per report. The methodology is a Google Doc | Dona. Boris can change these later |
+| 2026-12-09 | The brief is saved as a Google Doc next to the workbook and methodology | Dona: everything for a client as one package in one place, kept for reference |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.

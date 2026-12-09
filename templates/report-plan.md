@@ -5,17 +5,20 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 **Needs the data team:** [data points, or "nothing"]
 **Partly possible:** [or "nothing"]
 **Decide first:** [question numbers]
+**Dates:** [fit / at risk, and why / no date given]
 
 ## 1. Basics
 
 | Item | Detail |
 |---|---|
-| Client | |
+| Client | Company and contact |
+| End client | Who the client is doing this for, if anyone |
 | Used for | What they do with it: a pitch, a buying decision, a comparison with another provider |
 | Kind of job | Insight report / brand mentions by tier / list pull / demo / feed |
 | Window | From, to. Checked against what is collected: yes / not yet |
 | Platforms | Blended, or one column per platform |
-| Deadline | Final, and the date the structure goes out on placeholder numbers |
+| Client's date | When they present or need it |
+| Our dates | Structure on placeholder numbers · data team answer needed by · final |
 | Delivered as | Page / workbook / CSVs. Raw data wanted: yes / no |
 | Compared against | Their own records, another provider, or nothing |
 
@@ -23,11 +26,12 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 
 | What | Link | Status |
 |---|---|---|
-| Report repo (plan, scripts, page code) | | not created / created [date] |
+| Brief (Google Doc) | | not created / created [date] |
+| Report repo (plan, scripts, page code) | | |
 | Page | | |
 | Workbook | | |
 | Methodology | | |
-| Raw data files | | On the machine that runs the scripts. Not in git |
+| Raw data files (on the machine that runs the scripts, never in git) | | |
 
 ## 3. What the client asked
 
@@ -35,7 +39,7 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 |---|---|---|
 | A1 | "" | |
 
-Later changes
+A new ask in a later message gets its own number. "Later changes" holds changes to an ask already listed.
 
 | Date | From | What changed |
 |---|---|---|
@@ -45,7 +49,7 @@ Later changes
 | # | Section | Answers | Question it answers | Kind of data | Possible? |
 |---|---|---|---|---|---|
 | S1 | Key findings | All | | Single numbers | |
-| S2 | | A1 | | | yes / partly / data team |
+| S2 | | A1 | | | yes / partly / to check / data team |
 
 Extra angles (optional, not asked for)
 
@@ -58,15 +62,15 @@ One row per number, table or list on the page.
 
 | ID | Section | Data point | Definition in one sentence | Source | Possible? |
 |---|---|---|---|---|---|
-| D1 | S2 | | | ClickHouse [table] / data team pull / calculated | yes / partly / data team / to check |
+| D1 | S2 | | | ClickHouse [table] / data team pull / calculated | yes / partly / to check / data team |
 
 ## 6. Definitions
 
 Anything judged or calculated. Each row ends up in the methodology.
 
-| Term | Rule so far | Status |
+| Term | Rule | Status |
 |---|---|---|
-| | | proposed / agreed / open |
+| | | standard / proposed / agreed / open |
 
 ## 7. For the data team
 
@@ -77,11 +81,23 @@ Everything that isn't in ClickHouse today. Nothing is dropped here; a "no" is wr
 
 ## 8. Open questions
 
-| # | Question | Who can answer | Default if no answer | Blocks |
-|---|---|---|---|---|
-| Q1 | | report maker / data team / client | | S2, D4 |
+At most 8: only what blocks work or changes the shape of the report. Grouped by who can answer, so each group is one message.
 
-## 9. Change log
+| # | Question | Who can answer | If no answer | Blocks |
+|---|---|---|---|---|
+| Q1 | | client / data team / report maker | | S2, D4 |
+
+## 9. Assumptions
+
+Everything else the brief doesn't say. Each stands unless someone says otherwise.
+
+| # | We assume | Affects |
+|---|---|---|
+| X1 | | |
+
+New intake questions (proposed for `reference/intake-questions.md`): [or "none"]
+
+## 10. Change log
 
 | Date | Change | Why |
 |---|---|---|

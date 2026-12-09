@@ -8,26 +8,30 @@ description: Turns a client brief or email thread into a report plan with the as
 | | |
 |---|---|
 | Run | /report-plan |
-| When | At the start of a report chat, once the brief or email thread is in the chat. Again when the client changes the ask |
-| Reads | The brief or thread in the chat · `templates/report-plan.md` · `reference/intake-questions.md` · `reference/data-limits.md` · clickhouse-queries `CLAUDE.md` (attach it read-only if it's missing) |
-| Writes | Nothing until the OK. Then `plan.md` in the report's own repo, never in data-reports |
-| Touches live systems | no |
+| When | At the start of a report chat, once the brief is in the chat. Again when the client changes the ask |
+| Reads | The brief: text pasted in the chat, an uploaded file, or a Google Doc link · `templates/report-plan.md` · `reference/intake-questions.md` · `reference/data-limits.md` · `reference/standard-definitions.md` · clickhouse-queries `CLAUDE.md` (attach it read-only if it's missing) |
+| Writes | Nothing until the OK. Then `plan.md` in the report's own repo, and the brief as a Google Doc in the report's Drive folder if it isn't one yet. Never in data-reports |
+| Touches live systems | yes: Google Drive, one new doc for the brief, only after the OK |
 
 ## Steps
 
-1. **Get the brief.** Read the whole brief or thread. None in the chat: ask for it and stop.
-2. **List the asks.** Everything the client asked for, word for word, with who and when, numbered A1, A2. A later message that changes an ask goes under "Later changes".
-3. **Fill the basics** from the thread only. What it doesn't say stays empty and becomes an open question.
+1. **Get the brief.** Read all of it: the pasted text, the file or the Google Doc. None given: ask for it and stop.
+2. **List the asks.** Everything the client asked for, word for word, with who and when, numbered A1, A2. A new ask in a later message gets its own number. "Later changes" is only for a change to an ask already listed.
+3. **Fill the basics** from the brief only. What it doesn't say stays empty, with the number of the question or assumption that covers it.
 4. **Fill "Where it lives"** with what already exists. The rest says "not created".
-5. **Name the kind of job** from the table below. Say which skills apply.
+5. **Name the kind of job** from the table below: one kind per report. A report can still hold a section of another kind; mark that in the section's "Kind of data".
 6. **Propose the sections.** One per ask, general before detail. Key findings first; Top posts and About this report last. Up to three extra angles, in their own table, marked optional.
-7. **Describe each section.** The question it answers and the kind of data: single number, comparison, share, trend, ranking, map or list. No chart choices; /report-page makes those.
-8. **List the data points.** One row per number, table or list a section needs, defined in one sentence.
-9. **Check each data point** against `reference/data-limits.md` and the clickhouse-queries schemas. Mark it yes, partly or data team, with the source: a ClickHouse table, a data team pull, or calculated. Never mark it "no". Not sure a column exists: write "to check" and add a question for the data team.
-10. **Fill "For the data team".** Every data point that isn't in ClickHouse today: what's needed, and what happened last time according to the data limits list.
-11. **Write down the definitions.** Anything judged or calculated (what counts as a match, a tier, a score, a group like "family creator") gets a row with the rule so far and its status.
-12. **Collect the open questions.** Go through `reference/intake-questions.md`, using the rows that apply to this kind of job. Each one the thread doesn't answer becomes a question with who can answer it (report maker, data team or client) and the default we'd use. A question this brief needs that the list doesn't have: ask it, and propose adding it to the list.
-13. **Show the plan in the chat.** Open with three lines: what needs the data team, what is only partly possible, which decisions come first. Then the filled template.
+7. **Describe each section.** The question it answers and the kind of data: single number, comparison, share, trend, ranking, map, list, or tiered brand mentions. No chart choices; /report-page makes those.
+8. **List the data points.** One row per number, table or list a section needs, defined in one sentence. Key findings and About this report reuse other rows and get none of their own.
+9. **Check each data point** against `reference/data-limits.md` and the clickhouse-queries schemas. Give it one status: yes, partly, to check or data team. Never "no". Name the source: a ClickHouse table, a data team pull, or calculated. "To check" means the schemas don't settle it; it always comes with a question for the data team. A section takes the hardest status among its data points: data team, then to check, then partly, then yes.
+10. **Fill "For the data team".** Every data point marked data team, and every partly one where the data team did a pull last time: what's needed, and what happened last time according to the data limits list.
+11. **Write down the definitions.** Anything judged or calculated (what counts as a match, a tier, a score, a group like "family creator") gets a row. Where `reference/standard-definitions.md` has a rule, use it and mark it "standard". Otherwise write the rule so far and mark it proposed or open. Never make up a formula.
+12. **Check the dates.** Work back from the client's date: our final date, the date the structure goes out on placeholder numbers, and the date we need the data team's answer. No date in the brief, or a pull that may not fit: say so in the header.
+13. **Sort what the brief doesn't answer.** Go through `reference/intake-questions.md`: the rows marked All, plus the rows whose topic appears in the asks.
+    - **Open questions:** only what blocks work or changes the shape of the report. At most 8, grouped by who can answer (client, data team, report maker), so each group can be sent as one message.
+    - **Assumptions:** everything else, written as "We assume X unless told otherwise", with what it affects.
+    - A question this brief needs that the intake list doesn't have: include it, and name it under "New intake questions".
+14. **Show the plan in the chat.** The filled template, once: its header lines are the summary. End by asking for the OK, and say where the plan and the brief will be saved.
 
 ## Kinds of job
 
@@ -42,15 +46,17 @@ description: Turns a client brief or email thread into a report plan with the as
 ## Done when
 
 - Every ask is quoted and points to a section. Nothing is dropped: what isn't in ClickHouse today sits under "For the data team".
-- Every section has a kind of data. Every data point has a definition, a source and yes / partly / data team.
-- Every open question has one owner and a default.
-- Nothing is invented: no numbers, no column names, no client facts the thread doesn't state.
+- Every section has a kind of data. Every data point has a definition, a source and one status.
+- There are at most 8 open questions, each with one owner. Everything else is an assumption.
+- Nothing is invented: no numbers from data, no column names, no formulas, no client facts the brief doesn't state. A proposed rule or default is marked as proposed.
+- The header says what needs the data team, what is partly possible, what to decide first and whether the dates fit.
 - Nothing was written before the OK.
 
 ## After the OK
 
-Save the plan as `plan.md` in the report's repo. No report repo in the session: say so and leave the plan in the chat.
-When the ask changes: run again, add a row to "Later changes" and to the change log. Earlier rows stay.
+- Save the plan as `plan.md` in the report's repo. No report repo in the session: say so and leave the plan in the chat.
+- Brief not a Google Doc yet: save it word for word as a Google Doc named "Brief" in the report's Drive folder, with the date and where it came from. No folder yet: say so, and ask before creating one. Put the link in "Where it lives".
+- When the ask changes: run again, add a row to "Later changes" and to the change log, and add the new message to the brief doc. Earlier rows stay.
 
 ## Rules
 
@@ -61,3 +67,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-09: Extra angles are optional and stay in their own table until agreed.
 - 2026-12-09: The plan holds client names, so it is never saved in data-reports.
 - 2026-12-09: Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no, and it's recorded with who and when.
+- 2026-12-09: The brief is kept as a Google Doc with the report's other files, so the whole package for a client is in one place.
