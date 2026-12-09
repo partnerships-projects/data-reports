@@ -42,6 +42,11 @@ Followers on the platform they posted on. Tables show the label and the range. S
 | Evidence | Every matched row keeps which rule fired and the exact word, tag or handle | Agency brand index, 2026-09 |
 | Hidden fields | A match only in a field the client can't see on the post (YouTube video tags) is shown as its own line | Game mentions dashboard, 2026-11 |
 
+## Paid: which rule to use
+
+Tiers when the ask is about brands and how much of their mentions is paid. Sponsored or normal when the ask only compares paid and unpaid posts on a topic.
+Proposed 2026-12-09 after a test run; not from a past job.
+
 ## Paid tiers
 
 One final tier per post and brand, checked in this order.

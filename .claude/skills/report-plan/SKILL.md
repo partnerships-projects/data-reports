@@ -15,6 +15,8 @@ description: Turns a client brief or email thread into a report plan with the as
 
 ## Steps
 
+The steps are the order of the work. The plan is shown in the template's order: Part 1 is what a person reads and answers, Part 2 is reference for the build.
+
 1. **Get the brief.** Read all of it: the pasted text, the file or the Google Doc. None given: ask for it and stop.
 2. **List the asks.** Everything the client asked for, word for word, with who and when, numbered A1, A2. A new ask in a later message gets its own number. "Later changes" is only for a change to an ask already listed.
 3. **Fill the basics** from the brief only. What it doesn't say stays empty, with the number of the question or assumption that covers it.
@@ -23,12 +25,12 @@ description: Turns a client brief or email thread into a report plan with the as
 6. **Propose the sections.** One per ask, general before detail. Key findings first; Top posts and About this report last. Up to three extra angles, in their own table, marked optional.
 7. **Describe each section.** The question it answers and the kind of data: single number, comparison, share, trend, ranking, map, list, or tiered brand mentions. No chart choices; /report-page makes those.
 8. **List the data points.** One row per number, table or list a section needs, defined in one sentence. Key findings and About this report reuse other rows and get none of their own.
-9. **Check each data point** against `reference/data-limits.md` and the clickhouse-queries schemas. Give it one status: yes, partly, to check or data team. Never "no". Name the source: a ClickHouse table, a data team pull, or calculated. "To check" means the schemas don't settle it; it always comes with a question for the data team. A section takes the hardest status among its data points: data team, then to check, then partly, then yes.
-10. **Fill "For the data team".** Every data point marked data team, and every partly one where the data team did a pull last time: what's needed, and what happened last time according to the data limits list.
+9. **Check each data point** against `reference/data-limits.md` and the clickhouse-queries schemas. Give it one status: yes, partly, to check or data team. Never "no". Name the source: a ClickHouse table, a data team pull, or calculated. "To check" means the schemas don't settle it; it always gets a row in "For the data team". A section takes the hardest status among its data points: data team, then to check, then partly, then yes.
+10. **Fill "For the data team".** This table is the one message to the data team. It holds every data point marked data team or to check, and every partly one where the data team did a pull last time: what's needed, and what happened last time according to the data limits list. Don't repeat any of it as an open question.
 11. **Write down the definitions.** Anything judged or calculated (what counts as a match, a tier, a score, a group like "family creator") gets a row. Where `reference/standard-definitions.md` has a rule, use it and mark it "standard". Otherwise write the rule so far and mark it proposed or open. Never make up a formula.
-12. **Check the dates.** Work back from the client's date: our final date, the date the structure goes out on placeholder numbers, and the date we need the data team's answer. No date in the brief, or a pull that may not fit: say so in the header.
+12. **Check the dates.** In the header, state the client's date, the working days left, and what has to come from the data team before then. Never set our own dates: if the brief doesn't give them, ask the person making the report. No date in the brief: say so in the header.
 13. **Sort what the brief doesn't answer.** Go through `reference/intake-questions.md`: the rows marked All, plus the rows whose topic appears in the asks.
-    - **Open questions:** only what blocks work or changes the shape of the report. No fixed number: it depends on the brief. List every real one and nothing that has a safe default. Group them by who can answer (client, data team, report maker), so each group can be sent as one message.
+    - **Open questions:** for the client and the person making the report, only what blocks work or changes the shape of the report. No fixed number: it depends on the brief. List every real one and nothing that has a safe default. Group them by who can answer, so each group can be sent as one message.
     - **Assumptions:** everything else, written as "We assume X unless told otherwise", with what it affects.
     - A question this brief needs that the intake list doesn't have: include it, and name it under "New intake questions".
 14. **Show the plan in the chat.** The filled template, once: its header lines are the summary. End by asking for the OK, and say where the plan and the brief will be saved.
@@ -48,8 +50,8 @@ description: Turns a client brief or email thread into a report plan with the as
 - Every ask is quoted and points to a section. Nothing is dropped: what isn't in ClickHouse today sits under "For the data team".
 - Every section has a kind of data. Every data point has a definition, a source and one status.
 - Every open question blocks work or changes the shape of the report, and has one owner. Everything with a safe default is an assumption.
-- Nothing is invented: no numbers from data, no column names, no formulas, no client facts the brief doesn't state. A proposed rule or default is marked as proposed.
-- The header says what needs the data team, what is partly possible, what to decide first and whether the dates fit.
+- Nothing is invented: no numbers from data, no column names, no formulas, no dates of ours, no client facts the brief doesn't state. A proposed rule or default is marked as proposed.
+- The header says what needs the data team, what is partly possible, what to decide first, and the client's date with the working days left.
 - Nothing was written before the OK.
 
 ## After the OK

@@ -1,7 +1,7 @@
 # Intake questions
 
 What a brief has to answer before work starts. /report-plan checks each one against the thread; the unanswered ones become open questions.
-Every row comes from a past job where the missing answer cost time.
+Rows come from past jobs where the missing answer cost time. Rows marked (test) come from a test run on a made-up brief.
 The list grows: when a job shows a question we should have asked, it gets a row with the date.
 
 | # | Question | Why it matters | Who usually knows | Applies to | Added |
@@ -24,5 +24,8 @@ The list grows: when a job shows a question we should have asked, it gets a row 
 | 16 | Does any ask need something on the data limits list? | Say it before work starts, with what we did last time | Report maker | All | 2026-12-09 |
 | 17 | Does anything need a custom scrape? | Comments, follower audiences and a brand's tagged posts were all separate pulls | Data team | All | 2026-12-09 |
 | 18 | What is the deadline, and when does the structure go out on placeholder numbers? | Clients approved the shape in one reply when it came first on made-up numbers | Report maker | All | 2026-12-09 |
+| 19 | If the date is tight, which asks can be cut down or follow later? | (test) Four data team pulls and six working days, with no way to say what gives | Report maker | All | 2026-12-09 |
+| 20 | At what level is location needed: country, state or city? | (test) The level decides whether a "where are they" ask can be met | Client, then data team | Audience | 2026-12-09 |
+| 21 | For comments: under which posts, and does a comment have to name the brand to count? | (test) "What people say about the brands" can mean either | Client | Comments | 2026-12-09 |
 
-"Applies to" values: All · Brand mentions · Audience (any section about who follows or engages) · Files (CSVs or a Sheet are delivered).
+"Applies to" values: All · Brand mentions · Audience (any section about who follows or engages) · Comments (any ask about what people say) · Files (CSVs or a Sheet are delivered).
