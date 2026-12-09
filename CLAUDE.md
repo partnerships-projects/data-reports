@@ -1,0 +1,59 @@
+# Data reports
+
+Templates and skills that make custom data reports quick and repeatable, for Dona and the team.
+This repo holds the process only: no report lives here. Each real report gets its own chat with this repo attached.
+Side area, not deliverability: don't mix it with other projects.
+
+## Rules
+
+1. **Show every file before writing it.** Write after the OK.
+2. **Templates and made-up examples only.** No raw reports, exports, client data, client names or creator names. No secrets.
+3. **Read-only repos.** Never write to clickhouse-queries or donas-brain from this repo's chats.
+4. **ClickHouse rules come from clickhouse-queries.** Read its CLAUDE.md before any query: SELECT only, start from `ch_template.py`, never guess columns, mind the limits. Don't copy its schemas here.
+5. **Two sources per report.** The plan holds what is shown and how each thing is defined. The workbook holds the numbers. The page and the methodology are produced from those two and never edited on their own.
+6. **Workbook before page.** The page is filled only from a finished workbook.
+7. **Test first.** Every pull runs as scope (counts only), then sample (read the rows), then full pool.
+8. **A skill never approves.** Skills propose and list findings; a person decides and sends.
+9. **Short.** Tables over paragraphs, plain words, absolute dates.
+
+## How a report runs
+
+| # | Skill | Output | Status |
+|---|---|---|---|
+| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions | not built |
+| 2 | /report-page | The page on placeholder data, for the client to approve | not built |
+| 3 | /report-workbook | The empty workbook, one tab per section | not built |
+| 4 | /report-data | The workbook filled with checked numbers | not built |
+| 5 | /report-page | The page refilled from the workbook | not built |
+| 6 | /report-methodology | The methodology doc and the short version on the page | not built |
+| 7 | /report-check | A list of gaps and mismatches for a person to judge | not built |
+
+Kinds of job covered: insight reports (several questions about a topic) and brand mentions by tier.
+List pulls, demos and feeds are recognised by /report-plan, which says which steps to skip.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Skills | `.claude/skills/[skill]/SKILL.md`. Type / to see them |
+| Templates | `templates/` |
+| Reference lists (section catalogue, intake questions, data limits) | `reference/` |
+| Made-up examples | `examples/` |
+| A real report's files | Its own private repo: plan, scripts, page code. Data files stay out of git |
+| Workbook | Google Sheets |
+| ClickHouse rules and schemas | partnerships-projects/clickhouse-queries `CLAUDE.md` |
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-09 | Plan and workbook are the two sources; page and methodology come from them | In a past report the three drifted apart |
+| 2026-12-09 | The client approves the page on placeholder data. The workbook is internal | Dona |
+| 2026-12-09 | Open questions go to the person making the report, tagged by who can answer | Dona |
+| 2026-12-09 | Concept and page are separate skills | The concept is agreed before design time is spent |
+| 2026-12-09 | First version covers insight reports and brand mentions by tier | 5 of 8 past jobs |
+
+## Dona's brain
+This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.
+At the start of a session: if donas-brain isn't in this session, attach it, then read its CLAUDE.md and BRAIN.md and follow their rules.
+Never write to donas-brain from this repo's chats. Brain changes are left for /brain-update or the "Brain questions" chat to propose.
