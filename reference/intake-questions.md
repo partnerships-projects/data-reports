@@ -26,5 +26,7 @@ The list grows: when a job shows a question we should have asked, it gets a row 
 | 18 | What is the deadline, and when does the structure go out on placeholder numbers? | Clients approved the shape in one reply when it came first on made-up numbers | Report maker | All | 2026-12-09 |
 | 19 | At what level is location needed: country, state or city? | (test) The level decides whether a "where are they" ask can be met | Client, then data team | Audience | 2026-12-09 |
 | 20 | For comments: under which posts, and does a comment have to name the brand to count? | (test) "What people say about the brands" can mean either | Client | Comments | 2026-12-09 |
+| 21 | Is this one delivery, or the same data again on a schedule? | (test) "Monthly" and "track" can mean a repeating delivery, which is a feed and needs its own setup | Client | All | 2026-12-09 |
+| 22 | When they say paid or organic, which side are gifted posts on? | Gifted posts never get the paid label, so "paid" alone missed most of one agency's activity | Client | Brand mentions | 2026-12-09 |
 
 "Applies to" values: All · Brand mentions · Audience (any section about who follows or engages) · Comments (any ask about what people say) · Files (CSVs or a Sheet are delivered).

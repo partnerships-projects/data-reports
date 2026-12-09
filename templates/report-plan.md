@@ -2,7 +2,7 @@
 
 Version [n], [date]. Status: draft / agreed with [who] on [date].
 
-- **Needs the data team:** [data points, or "nothing"]
+- **For the data team:** [how many items are in section 6 and what they are, or "nothing"]
 - **Partly possible:** [or "nothing"]
 - **Decide first:** [question numbers]
 - **Dates:** [client's date, working days left, what has to come from the data team before then / no date given]
@@ -19,6 +19,7 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 | Kind of job | Insight report / brand mentions by tier / list pull / demo / feed |
 | Window | From, to. Checked against what is collected: yes / not yet |
 | Platforms | Blended, or one column per platform |
+| Markets | Countries, regions or languages |
 | Client's date | When they present or need it |
 | Our dates | Set by the person making the report: structure on placeholder numbers · data team answer needed by · final |
 | Delivered as | Page / workbook / CSVs. Raw data wanted: yes / no |
@@ -30,9 +31,14 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 |---|---|---|
 | A1 | "" | |
 
-A new ask in a later message gets its own number. "Later changes" holds changes to an ask already listed.
+An ask is what the client wants to know or receive. A new ask in a later message gets its own number. "Later changes" holds changes to an ask already listed.
 
 | Date | From | What changed |
+|---|---|---|
+
+Conditions and remarks: format, markets, window, platforms, and anything else the client said that shapes the work.
+
+| What | Quote | Who, when |
 |---|---|---|
 
 ### 3. Sections
@@ -40,7 +46,9 @@ A new ask in a later message gets its own number. "Later changes" holds changes 
 | # | Section | Answers | Question it answers | Kind of data | Possible? |
 |---|---|---|---|---|---|
 | S1 | Key findings | All | | Single numbers | |
-| S2 | | A1 | | | yes / partly / to check / data team |
+| S2 | | A1 | | | What stands in the way, in a few words |
+
+Files only, no page: the sections are the files and their columns, and Key findings, Top posts and About this report are left out.
 
 Extra angles (optional, not asked for)
 
@@ -95,6 +103,7 @@ Anything judged or calculated. Each row ends up in the methodology.
 | What | Link | Status |
 |---|---|---|
 | Brief (Google Doc) | | not created / created [date] |
+| Client's files (lists, earlier exports) | | |
 | Report repo (plan, scripts, page code) | | |
 | Page | | |
 | Workbook | | |
