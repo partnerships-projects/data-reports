@@ -55,7 +55,7 @@ description: Turns a client brief or email thread into a report plan with the as
 ## After the OK
 
 - Save the plan as `plan.md` in the report's repo. No report repo in the session: say so and leave the plan in the chat.
-- Brief not a Google Doc yet: save it word for word as a Google Doc named "Brief" in the report's Drive folder, with the date and where it came from. No folder yet: say so, and ask before creating one. Put the link in "Where it lives".
+- Brief not a Google Doc yet: save it word for word as a Google Doc named "[Client name] brief" in the report's Drive folder, with the date and where it came from. No folder yet: say so, and ask before creating one. Put the link in "Where it lives".
 - When the ask changes: run again, add a row to "Later changes" and to the change log, and add the new message to the brief doc. Earlier rows stay.
 
 ## Rules
@@ -68,3 +68,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-09: The plan holds client names, so it is never saved in data-reports.
 - 2026-12-09: Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no, and it's recorded with who and when.
 - 2026-12-09: The brief is kept as a Google Doc with the report's other files, so the whole package for a client is in one place.
+- 2026-12-09: The brief doc is named "[Client name] brief", not just "Brief".
