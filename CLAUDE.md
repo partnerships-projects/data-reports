@@ -38,7 +38,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 |---|---|
 | Skills | `.claude/skills/[skill]/SKILL.md`. Type / to see them |
 | Templates | `templates/` |
-| Reference lists (intake questions, data limits; standard definitions and the section catalogue to come) | `reference/` |
+| Reference lists (intake questions, data limits, standard definitions; the section catalogue to come) | `reference/` |
 | Made-up examples | `examples/` |
 | A report's plan, scripts and page code | Its own private repo. Data files stay out of git |
 | A report's page | One Vercel project per report, deployed from that repo, with a password. Dona's Vercel account while testing |

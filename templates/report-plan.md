@@ -81,7 +81,7 @@ Everything that isn't in ClickHouse today. Nothing is dropped here; a "no" is wr
 
 ## 8. Open questions
 
-At most 8: only what blocks work or changes the shape of the report. Grouped by who can answer, so each group is one message.
+Only what blocks work or changes the shape of the report; how many depends on the brief. Grouped by who can answer, so each group is one message.
 
 | # | Question | Who can answer | If no answer | Blocks |
 |---|---|---|---|---|

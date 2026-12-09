@@ -28,7 +28,7 @@ description: Turns a client brief or email thread into a report plan with the as
 11. **Write down the definitions.** Anything judged or calculated (what counts as a match, a tier, a score, a group like "family creator") gets a row. Where `reference/standard-definitions.md` has a rule, use it and mark it "standard". Otherwise write the rule so far and mark it proposed or open. Never make up a formula.
 12. **Check the dates.** Work back from the client's date: our final date, the date the structure goes out on placeholder numbers, and the date we need the data team's answer. No date in the brief, or a pull that may not fit: say so in the header.
 13. **Sort what the brief doesn't answer.** Go through `reference/intake-questions.md`: the rows marked All, plus the rows whose topic appears in the asks.
-    - **Open questions:** only what blocks work or changes the shape of the report. At most 8, grouped by who can answer (client, data team, report maker), so each group can be sent as one message.
+    - **Open questions:** only what blocks work or changes the shape of the report. No fixed number: it depends on the brief. List every real one and nothing that has a safe default. Group them by who can answer (client, data team, report maker), so each group can be sent as one message.
     - **Assumptions:** everything else, written as "We assume X unless told otherwise", with what it affects.
     - A question this brief needs that the intake list doesn't have: include it, and name it under "New intake questions".
 14. **Show the plan in the chat.** The filled template, once: its header lines are the summary. End by asking for the OK, and say where the plan and the brief will be saved.
@@ -47,7 +47,7 @@ description: Turns a client brief or email thread into a report plan with the as
 
 - Every ask is quoted and points to a section. Nothing is dropped: what isn't in ClickHouse today sits under "For the data team".
 - Every section has a kind of data. Every data point has a definition, a source and one status.
-- There are at most 8 open questions, each with one owner. Everything else is an assumption.
+- Every open question blocks work or changes the shape of the report, and has one owner. Everything with a safe default is an assumption.
 - Nothing is invented: no numbers from data, no column names, no formulas, no client facts the brief doesn't state. A proposed rule or default is marked as proposed.
 - The header says what needs the data team, what is partly possible, what to decide first and whether the dates fit.
 - Nothing was written before the OK.
@@ -69,3 +69,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-09: Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no, and it's recorded with who and when.
 - 2026-12-09: The brief is kept as a Google Doc with the report's other files, so the whole package for a client is in one place.
 - 2026-12-09: The brief doc is named "[Client name] brief", not just "Brief".
+- 2026-12-09: No fixed number of open questions. How many depends on the case: a question is open when it blocks work or changes the shape of the report.
