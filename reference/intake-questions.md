@@ -1,0 +1,28 @@
+# Intake questions
+
+What a brief has to answer before work starts. /report-plan checks each one against the thread; the unanswered ones become open questions.
+Every row comes from a past job where the missing answer cost time.
+The list grows: when a job shows a question we should have asked, it gets a row with the date.
+
+| # | Question | Why it matters | Who usually knows | Applies to | Added |
+|---|---|---|---|---|---|
+| 1 | What will the client do with the report? | A buyer deciding whether to buy more wants counts first; a pitch wants findings | Report maker | All | 2026-12-09 |
+| 2 | What exact window, and is all of it collected? | A window changed twice because one month was never collected | Client, then data team | All | 2026-12-09 |
+| 3 | Which platforms, blended or side by side? | One client wanted a platform column, not a blended total | Client | All | 2026-12-09 |
+| 4 | What counts as a match: caption text, hashtag, @tag, photo tag, paid label? | The answer sets the whole method. Offer a loose and a strict count | Client | All | 2026-12-09 |
+| 5 | Which names are also common words or belong to something else? | A league hashtag was shared with a cartoon and a mobile game; a brand name sat inside other words | Report maker, data team | All | 2026-12-09 |
+| 6 | Does "audience" mean followers or the people who comment? | Commenters were delivered; the client meant followers | Client | Audience | 2026-12-09 |
+| 7 | What do they want in hand: page, workbook, CSVs? Raw data or not? | One client wanted a workbook with one tab per item and no raw data; another wanted post-level files | Client | All | 2026-12-09 |
+| 8 | Is there a file or schema from an earlier delivery to match? | A first delivery was rejected for missing columns the client already had | Client | Files | 2026-12-09 |
+| 9 | Will they compare our numbers with their own records or another provider? | They need a like-for-like number first, then our wider reach as a separate line | Client | All | 2026-12-09 |
+| 10 | Do they have their own lists: hashtags, brand accounts, campaign tags? | A client's own tags found most of their campaigns. Split them into campaign-specific and generic | Client | Brand mentions | 2026-12-09 |
+| 11 | Which markets, regions or languages? | Test brands were scoped to one country after the first plan | Client | All | 2026-12-09 |
+| 12 | Which cuts will they ask for next: a brand group, a market, a category? | A single-company cut was asked for mid-job. Build totals that can be filtered | Report maker | Brand mentions | 2026-12-09 |
+| 13 | Which accounts roll up together and which stay apart? | Regional brand accounts merge; sister brands stay separate | Client | Brand mentions | 2026-12-09 |
+| 14 | If a sample is used: top how many, ranked by what, capped how? | One viral post filled 97% of a file until a cap per post was set | Report maker | Audience | 2026-12-09 |
+| 15 | Who is the target group, if a fit or overlap is asked? | Fit can't be shown without the group to compare with | Client | Audience | 2026-12-09 |
+| 16 | Does any ask need something on the data limits list? | Say it before work starts, with what we did last time | Report maker | All | 2026-12-09 |
+| 17 | Does anything need a custom scrape? | Comments, follower audiences and a brand's tagged posts were all separate pulls | Data team | All | 2026-12-09 |
+| 18 | What is the deadline, and when does the structure go out on placeholder numbers? | Clients approved the shape in one reply when it came first on made-up numbers | Report maker | All | 2026-12-09 |
+
+"Applies to" values: All · Brand mentions · Audience (any section about who follows or engages) · Files (CSVs or a Sheet are delivered).

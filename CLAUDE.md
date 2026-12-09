@@ -15,12 +15,13 @@ Side area, not deliverability: don't mix it with other projects.
 7. **Test first.** Every pull runs as scope (counts only), then sample (read the rows), then full pool.
 8. **A skill never approves.** Skills propose and list findings; a person decides and sends.
 9. **Short.** Tables over paragraphs, plain words, absolute dates.
+10. **The brain waits.** Don't bring up brain updates during the work or after a step. They happen once, at the end, when Dona says the work is done.
 
 ## How a report runs
 
 | # | Skill | Output | Status |
 |---|---|---|---|
-| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions | not built |
+| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions | built 2026-12-09, in testing |
 | 2 | /report-page | The page on placeholder data, for the client to approve | not built |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
@@ -39,8 +40,10 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | Templates | `templates/` |
 | Reference lists (section catalogue, intake questions, data limits) | `reference/` |
 | Made-up examples | `examples/` |
-| A real report's files | Its own private repo: plan, scripts, page code. Data files stay out of git |
-| Workbook | Google Sheets |
+| A report's plan, scripts and page code | Its own private repo. Data files stay out of git |
+| A report's page | One Vercel project per report, deployed from that repo, with a password. Dona's Vercel account while testing |
+| A report's workbook and methodology | A Google Sheet and a Google Doc in the report's own folder, inside the Drive folder "Data reports" shared with the team |
+| A report's links | The "Where it lives" table in its plan |
 | ClickHouse rules and schemas | partnerships-projects/clickhouse-queries `CLAUDE.md` |
 
 ## Decisions
@@ -52,6 +55,8 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-09 | Open questions go to the person making the report, tagged by who can answer | Dona |
 | 2026-12-09 | Concept and page are separate skills | The concept is agreed before design time is spent |
 | 2026-12-09 | First version covers insight reports and brand mentions by tier | 5 of 8 past jobs |
+| 2026-12-09 | Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no | Dona: custom pulls with the data team are always open |
+| 2026-12-09 | Pages are hosted in Dona's Vercel account while testing. Workbook and methodology live in one Drive folder per report. The methodology is a Google Doc | Dona. Boris can change these later |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.
