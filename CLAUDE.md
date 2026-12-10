@@ -16,6 +16,7 @@ Side area, not deliverability: don't mix it with other projects.
 8. **A skill never approves.** Skills propose and list findings; a person decides and sends.
 9. **Short.** Tables over paragraphs, plain words, absolute dates.
 10. **The brain waits.** Don't bring up brain updates during the work or after a step. They happen once, at the end, when Dona says the work is done.
+11. **Finished skills are frozen.** /report-plan and stage 1 of /report-page change only when a person asks for that change. Claude can propose a change and wait; it never edits them on its own.
 
 ## How a report runs
 
