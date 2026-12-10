@@ -102,6 +102,7 @@ Anything judged or calculated. Each row ends up in the methodology.
 
 | What | Link | Status |
 |---|---|---|
+| Report's Drive folder (holds the brief, the plan as a PDF, the workbook and the methodology) | | not created / created [date] |
 | Brief (Google Doc) | | not created / created [date] |
 | Client's files (lists, earlier exports) | | |
 | Report repo (plan, scripts, page code) | | |

@@ -21,7 +21,7 @@ Side area, not deliverability: don't mix it with other projects.
 
 | # | Skill | Output | Status |
 |---|---|---|---|
-| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions | built 2026-12-09, tested on three made-up briefs |
+| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested on three made-up briefs. Not reviewed by Boris yet, so it may change |
 | 2 | /report-page | The page on placeholder data, for the client to approve | not built |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
@@ -41,10 +41,18 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | Reference lists (intake questions, data limits, standard definitions; the section catalogue to come) | `reference/` |
 | Made-up examples | `examples/` |
 | A report's plan, scripts and page code | Its own private repo. Data files stay out of git |
+| A report's plan as a PDF | Made from `plan.md` by `.claude/skills/report-plan/scripts/plan_to_pdf.js`, kept in the report's Drive folder. Never edited by hand |
 | A report's page | One Vercel project per report, deployed from that repo, with a password. Dona's Vercel account while testing |
 | A report's brief, workbook and methodology | Google Docs and a Google Sheet in the report's own folder: Drive folder "Data reports" (shared with the team), then the client, then the report |
 | A report's links | The "Where it lives" table in its plan |
 | ClickHouse rules and schemas | partnerships-projects/clickhouse-queries `CLAUDE.md` |
+
+## Open
+
+| Open point | Since | Notes |
+|---|---|---|
+| Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Dona shows it to him once the plan is right. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files) |
+| /report-page waits until Dona is happy with the plan | 2026-12-10 | Dona |
 
 ## Decisions
 
@@ -58,6 +66,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-09 | Nothing is written off. Data that isn't in ClickHouse becomes a question for the data team; only a person says no | Dona: custom pulls with the data team are always open |
 | 2026-12-09 | Pages are hosted in Dona's Vercel account while testing. Workbook and methodology live in one Drive folder per report. The methodology is a Google Doc | Dona. Boris can change these later |
 | 2026-12-09 | The brief is saved as a Google Doc next to the workbook and methodology | Dona: everything for a client as one package in one place, kept for reference |
+| 2026-12-10 | The plan is shown as a PDF in the look of the past report briefs. The plan's text stays the source; a script makes the PDF from it | Dona: it should look like the example briefs. A second copy edited by hand would drift |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.

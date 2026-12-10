@@ -10,8 +10,8 @@ description: Turns a client brief or email thread into a report plan with the as
 | Run | /report-plan |
 | When | At the start of a report chat, once the brief is in the chat. Again when the client changes the ask |
 | Reads | The brief: text pasted in the chat, an uploaded file, or a Google Doc link · `templates/report-plan.md` · `reference/intake-questions.md` · `reference/data-limits.md` · `reference/standard-definitions.md` · clickhouse-queries `CLAUDE.md` (attach it read-only if it's missing) |
-| Writes | Nothing until the OK. Then `plan.md` in the report's own repo, and the brief as a Google Doc in the report's Drive folder if it isn't one yet. Never in data-reports |
-| Touches live systems | yes: Google Drive, one new doc for the brief, only after the OK |
+| Writes | Nothing in a repo or in Drive until the OK; the PDF shown for review is a scratch file. Then `plan.md` in the report's own repo, and in the report's Drive folder the plan as a PDF and the brief as a Google Doc if it isn't one yet. Never in data-reports |
+| Touches live systems | yes: Google Drive, the plan's PDF and one new doc for the brief, only after the OK |
 
 ## Steps
 
@@ -33,7 +33,8 @@ The steps are the order of the work. The plan is shown in the template's order: 
     - **Open questions:** for the client and the person making the report, only what blocks work or changes the shape of the report. The test: would a wrong guess mean redoing a pull or changing a section? Then it is a question, even when we have a default. No fixed number: it depends on the brief. Group them by who can answer, so each group can be sent as one message.
     - **Assumptions:** everything else, where a wrong guess is cheap to fix. Written as "We assume X unless told otherwise", with what it affects.
     - A question this brief needs that the intake list doesn't have: include it, and name it under "New intake questions".
-14. **Show the plan in the chat.** The filled template, once: its header lines are the summary. End by asking for the OK, and say where the plan and the brief will be saved.
+14. **Make the PDF.** Write the filled template to a scratch file outside every repo, then run `node scripts/plan_to_pdf.js [plan.md] [plan.pdf]` from this skill's folder. It gives the plan the look of the past report briefs. Look at the first page to check it came out right. The text is the source: the PDF only changes how the plan looks. If the PDF can't be made here, say so in one line and show the plan's text in the chat instead.
+15. **Show the plan once.** Send the PDF as a file. In the chat give only the header lines, the open questions, and the ask for the OK, with where the plan, its PDF and the brief will be saved. Don't repeat the rest of the plan in the chat.
 
 ## Kinds of job
 
@@ -52,13 +53,15 @@ The steps are the order of the work. The plan is shown in the template's order: 
 - Every open question blocks work or changes the shape of the report, and has one owner. Everything where a wrong guess is cheap to fix is an assumption.
 - Nothing is invented: no numbers from data, no column names, no formulas, no dates of ours, no client facts the brief doesn't state. A proposed rule or default is marked as proposed.
 - The header says how many items are for the data team, what is partly possible, what to decide first, and the client's date with the working days left.
-- Nothing was written before the OK.
+- The plan was shown as a PDF made from its text, or as text with the reason the PDF couldn't be made.
+- Nothing was written to a repo or to Drive before the OK.
 
 ## After the OK
 
-- Save the plan as `plan.md` in the report's repo. No report repo in the session: say so and leave the plan in the chat.
+- Save the plan as `plan.md` in the report's repo. No report repo in the session: say so, and send the plan's text as a file in the chat so it isn't lost.
+- Make the PDF again from the saved plan and put it in the report's Drive folder as "[Client name] report plan". No folder yet: say so, and ask before creating one.
 - Brief not a Google Doc yet: save it word for word as a Google Doc named "[Client name] brief" in the report's Drive folder, with the date and where it came from. No folder yet: say so, and ask before creating one. Put the link in "Where it lives".
-- When the ask changes: run again, add a row to "Later changes" and to the change log, and add the new message to the brief doc. Earlier rows stay.
+- When the ask changes: run again, add a row to "Later changes" and to the change log, and add the new message to the brief doc. Earlier rows stay. Make the PDF again and replace the one in Drive.
 
 ## Rules
 
@@ -72,3 +75,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-09: The brief is kept as a Google Doc with the report's other files, so the whole package for a client is in one place.
 - 2026-12-09: The brief doc is named "[Client name] brief", not just "Brief".
 - 2026-12-09: No fixed number of open questions. How many depends on the case: a question is open when it blocks work or changes the shape of the report.
+- 2026-12-10: The plan is shown as a PDF in the look of the past report briefs. The plan's text is the source: the PDF is made again after every change and never edited by hand.
