@@ -57,6 +57,8 @@ Conditions and remarks
 |---|---|---|---|---|---|
 | S1 | Key findings | All | | Single numbers | |
 | S2 | | A1 | | | What stands in the way, in a few words |
+| S[n] | Top posts | Standard section | Which posts did best? | Ranking | |
+| S[n] | About this report | All | How was it counted, and what is left out? | List | yes |
 
 Extra angles (optional, not asked for)
 
