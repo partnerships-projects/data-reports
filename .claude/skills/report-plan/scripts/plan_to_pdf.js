@@ -23,7 +23,10 @@ const ASSETS = path.join(__dirname, '..', 'assets');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // HTML inside the plan (a client's email can hold some) is shown as text, never run.
 marked.use({ renderer: { html: h => esc(typeof h === 'string' ? h : (h && h.text) || '') } });
-const inline = s => marked.parseInline(String(s || ''));
+// A date such as 2026-12-10 stays on one line. Only text outside tags is touched.
+const keepDates = h => h.split(/(<[^>]+>)/).map((part, i) =>
+  i % 2 ? part : part.replace(/\b\d{4}-\d{2}-\d{2}\b/g, d => `<span class="nw">${d}</span>`)).join('');
+const inline = s => keepDates(marked.parseInline(String(s || '')));
 const plain = s => String(s || '').replace(/[*_`]/g, '');
 
 // ---------- fonts and logo, placed inside the file so it needs nothing else ----------
@@ -44,7 +47,9 @@ const logoUri = uri(logoSvg);
 const logoSmallUri = uri(logoSvg.replace('width="40" height="40"', 'width="11" height="11"'));
 
 // ---------- read the plan ----------
-const tokens = marked.lexer(fs.readFileSync(IN, 'utf8')).filter(t => t.type !== 'space');
+// Notes for the writer (<!-- ... -->) are dropped: they are not part of a plan.
+const isNote = t => t.type === 'html' && /^\s*(<!--[\s\S]*?-->\s*)+$/.test(t.raw || t.text || '');
+const tokens = marked.lexer(fs.readFileSync(IN, 'utf8')).filter(t => t.type !== 'space' && !isNote(t));
 
 let kicker = 'Report plan', title = '', sub = '', client = '';
 const body = [];
@@ -117,6 +122,7 @@ tokens.forEach((t, i) => {
   if (t.type === 'list') { body.push(`<ul>${t.items.map(it => `<li>${inline(it.text)}</li>`).join('')}</ul>`); return; }
   if (t.type === 'blockquote') { body.push(`<div class="q">${inline(plain(t.text))}</div>`); return; }
   if (t.type === 'code') { body.push(`<pre>${esc(t.text)}</pre>`); return; }
+  if (t.type === 'html') { body.push(`<p>${esc(t.text || t.raw || '')}</p>`); return; }   // other HTML is shown as text
 });
 
 if (!seenTitle) {

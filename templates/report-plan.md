@@ -1,3 +1,5 @@
+<!-- Notes inside these marks are for the writer. They never appear in a plan. An empty table gets one row that says "None yet". -->
+
 # Report plan: [topic]
 
 Version [n], [date]. Status: draft / agreed with [who] on [date].
@@ -5,7 +7,7 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 - **For the data team:** [how many items are in section 6 and what they are, or "nothing"]
 - **Partly possible:** [or "nothing"]
 - **Decide first:** [question numbers]
-- **Dates:** [client's date, working days left, what has to come from the data team before then / no date given]
+- **Dates:** [client's date, working days left (Monday to Friday, today counted), what has to come from the data team before then / no date given]
 
 ## Part 1: read and answer
 
@@ -27,28 +29,34 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 
 ### 2. What the client asked
 
+<!-- An ask is what the client wants to know or receive. A new ask in a later message gets its own number. -->
+
 | # | Ask, word for word | Who, when |
 |---|---|---|
 | A1 | "" | |
 
-An ask is what the client wants to know or receive. A new ask in a later message gets its own number. "Later changes" holds changes to an ask already listed.
+Later changes to an ask already listed
+
+<!-- A later message that changes or narrows one ask. Start "What changed" with the ask's number. -->
 
 | Date | From | What changed |
 |---|---|---|
 
-Conditions and remarks: format, markets, window, platforms, and anything else the client said that shapes the work.
+Conditions and remarks
+
+<!-- Format, markets, window, platforms, and anything else the client said that shapes the whole report. -->
 
 | What | Quote | Who, when |
 |---|---|---|
 
 ### 3. Sections
 
+<!-- Files only, no page: the sections are the files and their columns, and Key findings, Top posts and About this report are left out. Say so in one line above the table. -->
+
 | # | Section | Answers | Question it answers | Kind of data | Possible? |
 |---|---|---|---|---|---|
 | S1 | Key findings | All | | Single numbers | |
 | S2 | | A1 | | | What stands in the way, in a few words |
-
-Files only, no page: the sections are the files and their columns, and Key findings, Top posts and About this report are left out.
 
 Extra angles (optional, not asked for)
 
@@ -57,7 +65,9 @@ Extra angles (optional, not asked for)
 
 ### 4. Open questions
 
-For the client and the person making the report. Only what blocks work or changes the shape of the report; how many depends on the brief. Grouped by who can answer, so each group is one message.
+<!-- Only what blocks work or changes the shape of the report. How many depends on the brief. -->
+
+For the client and the person making the report, grouped by who can answer so each group is one message.
 
 | # | Question | Who can answer | If no answer | Blocks |
 |---|---|---|---|---|
@@ -75,7 +85,7 @@ New intake questions (proposed for `reference/intake-questions.md`): [or "none"]
 
 ### 6. For the data team
 
-This table is the one message to the data team: everything that isn't in ClickHouse today, and everything marked "to check". Nothing is dropped here; a "no" is written only when the data team gives one.
+The one message to the data team: everything that isn't in ClickHouse today, and everything marked "to check". A "no" is written only when the data team gives one.
 
 | Data point | What's needed (window, platforms, fields, how many accounts) | What happened last time | Answer (who, when) |
 |---|---|---|---|
