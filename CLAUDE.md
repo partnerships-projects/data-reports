@@ -21,8 +21,8 @@ Side area, not deliverability: don't mix it with other projects.
 
 | # | Skill | Output | Status |
 |---|---|---|---|
-| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested five times on made-up briefs (last on 2026-12-10). Not reviewed by Boris yet, so it may change |
-| 2 | /report-page | The page on placeholder data, for the client to approve | not built |
+| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested six times on made-up briefs (last on 2026-12-10). Stable for now. Boris's review comes later, so it may still change |
+| 2 | /report-page | The page on placeholder data, for the client to approve | started 2026-12-10: Dona marks which kinds of section to keep |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
 | 5 | /report-page | The page refilled from the workbook | not built |
@@ -51,8 +51,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 
 | Open point | Since | Notes |
 |---|---|---|
-| Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Dona shows it to him once the plan is right. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files) |
-| /report-page waits until Dona is happy with the plan | 2026-12-10 | Dona |
+| Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Left for later by Dona on 2026-12-10. It doesn't block /report-page. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files) |
 
 ## Decisions
 
