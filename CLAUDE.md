@@ -22,7 +22,7 @@ Side area, not deliverability: don't mix it with other projects.
 | # | Skill | Output | Status |
 |---|---|---|---|
 | 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested six times on made-up briefs (last on 2026-12-10). Stable for now. Boris's review comes later, so it may still change |
-| 2 | /report-page | The page on placeholder data, for the client to approve | started 2026-12-10: Dona marks which kinds of section to keep |
+| 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10, not run by a fresh session yet. Stage 2 (the design) not built: Dona marks which kinds of section to keep |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
 | 5 | /report-page | The page refilled from the workbook | not built |
@@ -51,7 +51,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 
 | Open point | Since | Notes |
 |---|---|---|
-| Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Left for later by Dona on 2026-12-10. It doesn't block /report-page. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files) |
+| Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Left for later by Dona on 2026-12-10. It doesn't block /report-page. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files); how past pages were given a password (Vercel's own password needs a paid plan) |
 
 ## Decisions
 
@@ -66,6 +66,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-09 | Pages are hosted in Dona's Vercel account while testing. Workbook and methodology live in one Drive folder per report. The methodology is a Google Doc | Dona. Boris can change these later |
 | 2026-12-09 | The brief is saved as a Google Doc next to the workbook and methodology | Dona: everything for a client as one package in one place, kept for reference |
 | 2026-12-10 | The plan is shown as a PDF in the look of the past report briefs. The plan's text stays the source; a script makes the PDF from it | Dona: it should look like the example briefs. A second copy edited by hand would drift |
+| 2026-12-10 | The page is built in two stages: a script makes the bare structured page from the plan, then the design stage works on that page. Pages are shown as a link, never as a file to download | Dona: structure first, pretty second. Keeping it out of /report-plan leaves that skill as it is |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.
