@@ -7,6 +7,7 @@ Table and column details live in clickhouse-queries `CLAUDE.md`; nothing is copi
 |---|---|---|---|---|
 | Impressions or reach | no | Estimated from views and engagement, labelled as an estimate | | Tournament brand mentions job, 2026-08 |
 | A list of an account's followers | no | Not delivered: it needs a logged-in account. Likers and commenters were delivered; outsourcing was offered | | Creator engagers pull, 2026-09 |
+| The people who commented on or liked a creator's posts | no | Scraped per post by the data team: the latest 30 to 50 posts per platform, about 300 people per post so one viral post can't fill the file. Likers and commenters were separate pulls. Each row was joined to the profile details we hold | | Creator engagers pull, 2026-09 |
 | Audience of a creator (gender, age, location of followers) | no | Custom pull by the data team, per creator, for 1,000 creators | | Sports league report, 2026-12 |
 | Buying power or household income | no | Not delivered: the income estimate wasn't reliable. Age groups were shown | | Sports league report, 2026-12 |
 | What comments say | count only | Custom scrape of the comments under picked posts. An older archive covers TikTok and YouTube to about 2026-10-01 | | Sports league report, 2026-12; clickhouse-queries `CLAUDE.md` |

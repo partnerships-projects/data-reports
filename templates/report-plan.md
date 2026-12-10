@@ -7,7 +7,7 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 - **For the data team:** [how many items are in section 6 and what they are, or "nothing"]
 - **Partly possible:** [or "nothing"]
 - **Decide first:** [question numbers]
-- **Dates:** [client's date, working days left (Monday to Friday, today counted), what has to come from the data team before then / no date given]
+- **Dates:** [each client date with its working days left (Monday to Friday, today counted), what has to come from the data team before the first / no date given]
 
 ## Part 1: read and answer
 
@@ -19,10 +19,11 @@ Version [n], [date]. Status: draft / agreed with [who] on [date].
 | End client | Who the client is doing this for, if anyone |
 | Used for | What they do with it: a pitch, a buying decision, a comparison with another provider |
 | Kind of job | Insight report / brand mentions by tier / list pull / demo / feed |
+| Steps that apply | All, or which skills are skipped for this kind of job |
 | Window | From, to. Checked against what is collected: yes / not yet |
 | Platforms | Blended, or one column per platform |
 | Markets | Countries, regions or languages |
-| Client's date | When they present or need it |
+| Client's date | When they present or need it. Several dates: all of them |
 | Our dates | Set by the person making the report: structure on placeholder numbers · data team answer needed by · final |
 | Delivered as | Page / workbook / CSVs. Raw data wanted: yes / no |
 | Compared against | Their own records, another provider, or nothing |
@@ -96,7 +97,7 @@ The one message to the data team: everything that isn't in ClickHouse today, and
 
 ### 7. Data points
 
-One row per number, table or list on the page.
+One row per number, table or list on the page, or per column in a file.
 
 | ID | Section | Data point | Definition in one sentence | Source | Possible? |
 |---|---|---|---|---|---|
@@ -114,7 +115,7 @@ Anything judged or calculated. Each row ends up in the methodology.
 
 | What | Link | Status |
 |---|---|---|
-| Report's Drive folder (holds the brief, the plan as a PDF, the workbook and the methodology) | | not created / created [date] |
+| Report's Drive folder (holds the brief, the plan as a PDF, the workbook and the methodology) | | not created / created [date] / not checked / not planned |
 | Brief (Google Doc) | | not created / created [date] |
 | Client's files (lists, earlier exports) | | |
 | Report repo (plan, scripts, page code) | | |
@@ -127,3 +128,4 @@ Anything judged or calculated. Each row ends up in the methodology.
 
 | Date | Change | Why |
 |---|---|---|
+| [date] | Version 1: first plan | New request |
