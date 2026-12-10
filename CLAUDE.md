@@ -21,7 +21,7 @@ Side area, not deliverability: don't mix it with other projects.
 
 | # | Skill | Output | Status |
 |---|---|---|---|
-| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested on three made-up briefs. Not reviewed by Boris yet, so it may change |
+| 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested five times on made-up briefs (last on 2026-12-10). Not reviewed by Boris yet, so it may change |
 | 2 | /report-page | The page on placeholder data, for the client to approve | not built |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
