@@ -9,6 +9,7 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 2. **This list is a start, not a limit.** When a data point fits no kind, or the report's topic calls for something different, propose a new visual and say why. The person making the report decides.
 3. **The list grows.** When a new kind worked and the person says to keep it, add a row with its date.
 4. **A kind bends before a new one is made.** Most kinds take switches, their own unit word and extra parts. The comment above each kind in `examples/report-page/kit.js` lists what it can take.
+5. **One block per kind, not one per platform.** When the same kind is needed for each platform, it goes behind one platform switch (`tabs`), which can sit around any kind. Totals stay as one row per platform.
 
 ## The look
 

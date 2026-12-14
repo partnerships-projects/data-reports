@@ -52,6 +52,8 @@ button{font:inherit;color:inherit}
 .sh h2{font-size:26px;font-weight:700;letter-spacing:-.015em}
 .sh p{margin:6px 0 0;color:var(--ink-2);max-width:76ch}
 .blk{margin-top:16px;min-width:0}
+/* a switch around any kind */
+.tabs{margin:0 0 10px}
 .kind{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 var(--body);letter-spacing:.03em;color:var(--ink-3);text-transform:uppercase;margin:0 0 6px 2px}
 .kind b{background:var(--navy);color:#fff;border-radius:99px;min-width:22px;height:18px;line-height:18px;text-align:center;padding:0 6px;font-weight:600}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-width:0}
@@ -193,6 +195,8 @@ tr:last-child td{border-bottom:0}
 
 /* 6 creator profile */
 .prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 30px}
+.prof.p1{grid-template-columns:minmax(0,1fr)}
+.prof.p2,.prof.p4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .donut{display:flex;gap:18px;align-items:center}
 .donut svg{flex:none}
 .dl{display:flex;flex-direction:column;gap:3px;font-size:13.5px;flex:1;min-width:0}
@@ -300,6 +304,8 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
 .pc .why{font-size:12.5px;color:var(--ink-3)}
 .pc .kv{gap:5px;font-size:13px}
 .pc .go{font-size:13px;color:var(--link)}
+.pc a.go{text-decoration:none}
+.pc a.go:hover{text-decoration:underline}
 
 /* 17 map, 18 local area */
 .mapg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
@@ -405,7 +411,7 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
   .hero{padding:30px 22px 34px}
   .chips3{grid-template-columns:1fr 1fr}
   .card{padding:16px}
-  .cols2,.qcols,.prof,.people{grid-template-columns:minmax(0,1fr)}
+  .cols2,.qcols,.prof,.prof.p2,.prof.p4,.people{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:minmax(0,1fr)}
   .tiles,.tiles.t3{grid-template-columns:minmax(0,1fr)}
   .split,.split.two{display:block}
@@ -417,7 +423,9 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
   .method{grid-template-columns:minmax(0,1fr)}
   .stat b{font-size:36px}
   .demo{font-size:12px}
-  .multi .barc{display:none}
+  .multi .barc,.multi .rk{display:none}
+  .multi th,.multi td{padding-left:6px;padding-right:6px}
+  .multi td.l{white-space:normal}
   .wsq,.wsq.n3{grid-template-columns:minmax(0,1fr)}
   .wsq .waffle,.wsq.n3 .waffle{grid-template-columns:repeat(10,11px);gap:2px}
   .wsq .waffle i,.wsq.n3 .waffle i{width:11px;height:11px;border-radius:2px}

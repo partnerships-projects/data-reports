@@ -495,20 +495,86 @@ window.REPORT = {
       {"name":"Autumn Bake Week","from":"2026-10-12","to":"2026-10-18","label":"12 to 18 October"}
     ]
   },
-  "tierRules": {
-    "title": "How a brand post gets its tier",
-    "unit": "brand posts",
-    "steps": [
-      {"name":"Paid","color":"--t0","n":2587,"q":"Does the post carry the platform's paid partnership label?","eg":"Paid partnership with crumbflour"},
+  "tierRulesByPlatform": {
+    "label": "Platform",
+    "kit": "tierRules",
+    "options": [
       {
-        "name": "Campaign",
-        "color": "--t1",
-        "n": 3922,
-        "q": "Does it use a campaign hashtag, a disclosure tag or a partnership phrase?",
-        "eg": "#BakeWithCrumb · #gifted · \"in partnership with\""
+        "name": "All platforms",
+        "data": {
+          "title": "How a brand post gets its tier",
+          "unit": "brand posts",
+          "steps": [
+            {"name":"Paid","color":"--t0","q":"Does the post carry the platform's paid partnership label?","eg":"Paid partnership with crumbflour","n":2587},
+            {
+              "name": "Campaign",
+              "color": "--t1",
+              "q": "Does it use a campaign hashtag, a disclosure tag or a partnership phrase?",
+              "eg": "#BakeWithCrumb · #gifted · \"in partnership with\"",
+              "n": 3922
+            },
+            {"name":"Likely","color":"--t2","q":"Does it mention the brand with a discount code or an affiliate link?","eg":"code HEARTH15 · \"link in bio\"","n":5726},
+            {"name":"Organic","color":"--t3","q":"It names the brand and nothing else","eg":"\"made with Dolcella cocoa\"","n":14750}
+          ]
+        }
       },
-      {"name":"Likely","color":"--t2","n":5726,"q":"Does it mention the brand with a discount code or an affiliate link?","eg":"code HEARTH15 · \"link in bio\""},
-      {"name":"Organic","color":"--t3","n":14750,"q":"It names the brand and nothing else","eg":"\"made with Dolcella cocoa\""}
+      {
+        "name": "Instagram",
+        "data": {
+          "title": "How a brand post gets its tier",
+          "unit": "brand posts",
+          "steps": [
+            {"name":"Paid","color":"--t0","q":"Does the post carry the platform's paid partnership label?","eg":"Paid partnership with crumbflour","n":1203},
+            {
+              "name": "Campaign",
+              "color": "--t1",
+              "q": "Does it use a campaign hashtag, a disclosure tag or a partnership phrase?",
+              "eg": "#BakeWithCrumb · #gifted · \"in partnership with\"",
+              "n": 1764
+            },
+            {"name":"Likely","color":"--t2","q":"Does it mention the brand with a discount code or an affiliate link?","eg":"code HEARTH15 · \"link in bio\"","n":2631},
+            {"name":"Organic","color":"--t3","q":"It names the brand and nothing else","eg":"\"made with Dolcella cocoa\"","n":6796}
+          ]
+        }
+      },
+      {
+        "name": "TikTok",
+        "data": {
+          "title": "How a brand post gets its tier",
+          "unit": "brand posts",
+          "steps": [
+            {"name":"Paid","color":"--t0","q":"Does the post carry the platform's paid partnership label?","eg":"Paid partnership with crumbflour","n":949},
+            {
+              "name": "Campaign",
+              "color": "--t1",
+              "q": "Does it use a campaign hashtag, a disclosure tag or a partnership phrase?",
+              "eg": "#BakeWithCrumb · #gifted · \"in partnership with\"",
+              "n": 1544
+            },
+            {"name":"Likely","color":"--t2","q":"Does it mention the brand with a discount code or an affiliate link?","eg":"code HEARTH15 · \"link in bio\"","n":2143},
+            {"name":"Organic","color":"--t3","q":"It names the brand and nothing else","eg":"\"made with Dolcella cocoa\"","n":5635}
+          ]
+        }
+      },
+      {
+        "name": "YouTube",
+        "data": {
+          "title": "How a brand post gets its tier",
+          "unit": "brand posts",
+          "steps": [
+            {"name":"Paid","color":"--t0","q":"Does the post carry the platform's paid partnership label?","eg":"Paid partnership with crumbflour","n":435},
+            {
+              "name": "Campaign",
+              "color": "--t1",
+              "q": "Does it use a campaign hashtag, a disclosure tag or a partnership phrase?",
+              "eg": "#BakeWithCrumb · #gifted · \"in partnership with\"",
+              "n": 614
+            },
+            {"name":"Likely","color":"--t2","q":"Does it mention the brand with a discount code or an affiliate link?","eg":"code HEARTH15 · \"link in bio\"","n":952},
+            {"name":"Organic","color":"--t3","q":"It names the brand and nothing else","eg":"\"made with Dolcella cocoa\"","n":2319}
+          ]
+        }
+      }
     ]
   },
   "brandMatch": {

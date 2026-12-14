@@ -141,16 +141,17 @@ window.KIT = (function () {
     return c;
   }
   function subH(parent, title, small) { var h = el('div', { class: 'sub-h' }, parent, title); if (small) el('small', null, h, small); return h; }
-  /* a bar split into parts; parts: [{v, color, dark, label, tip}] */
+  /* a bar split into parts; parts: [{name, v, color, dark, tip, show}]. show: the label as written, in place of the share */
   function tall(parent, parts, left) {
     var total = parts.reduce(function (a, p) { return a + p.v; }, 0), bar = el('div', { class: 'tall', role: 'img' }, parent);
-    bar.setAttribute('aria-label', parts.map(function (p) { return p.name + ' ' + pc(p.v / total * 100); }).join(', '));
+    bar.setAttribute('aria-label', parts.map(function (p) { return p.name + ' ' + (p.show || pc(p.v / total * 100)); }).join(', '));
     var cells = [];
     parts.forEach(function (p) {
       if (!p.v) return;
       var share = p.v / total * 100, b = el('div', { class: (p.dark ? 'dark' : '') + (left ? ' left' : '') }, bar);
-      b.style.background = cv(p.color); b.style.flex = p.v + ' 1 0'; cells.push([b, pc(share)]);
-      hov(b, function () { return { t: p.name, r: [{ v: pc(share), l: p.tip || '' }] }; });
+      var lab = p.show || pc(share);
+      b.style.background = cv(p.color); b.style.flex = p.v + ' 1 0'; cells.push([b, lab]);
+      hov(b, function () { return { t: p.name, r: [{ v: lab, l: p.tip || '' }] }; });
     });
     responsive(function () { cells.forEach(function (x) { x[0].textContent = x[1]; if (x[0].scrollWidth > x[0].clientWidth) x[0].textContent = ''; }); });
     return bar;
@@ -229,8 +230,18 @@ window.KIT = (function () {
     return w;
   }
   function responsive(fn) { redraws.push(fn); fn(); }
+  /* run fn and take the redraws it registered out of the page's list, so a block that is drawn again can drop its old ones */
+  function capture(fn) { var n = redraws.length; fn(); return redraws.splice(n); }
+  /* whole percentages that add up to 100 */
+  function whole(v) {
+    var t = v.reduce(function (a, b) { return a + b; }, 0), raw = v.map(function (x) { return x / t * 100; }), fl = raw.map(Math.floor), left = 100 - fl.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (x, i) { return [x - fl[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { fl[x[1]]++; });
+    return fl;
+  }
 
   /* ---------- 1 header and scope ---------- */
+  /* d: {eyebrow, title, lede, chips: [{v, l}], nav: [{href, label}]}. eyebrow: the handwritten label. lede: one scope sentence.
+     chips: three headline numbers; platforms that are never added together get a number each. nav: the jump links, optional */
   K.header = function (host, d) {
     var h = el('div', { class: 'hero' }, host), t = el('div', { class: 'txt' }, h);
     [['18px', '20px', '--blue', 16], ['22px', '128px', '--teal', 12], ['74px', '82px', '#F0C933', 14]].forEach(function (s) {
@@ -248,6 +259,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 2 key findings ---------- */
+  /* d: {items: [{k, v, s}]}. k: a small label, v: the finding in a few words or one number, s: one line under it. Four or five items */
   K.findings = function (host, d) {
     var f = el('div', { class: 'finds' }, host), b = el('span', null, el('div', { class: 'bulb' }, f));
     var s = sv('svg', { viewBox: '0 0 24 24', width: 26, height: 26, fill: 'none', stroke: tok('--navy'), 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, b);
@@ -256,6 +268,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 3 totals ---------- */
+  /* d: {items: [{k, v, s}], cols}. One tile per number. k: the label, v: the number as written, s: a line under it (optional).
+     cols: 3 for three tiles in a row, four unless said. The tiles have no heading: name the platform in each label */
   K.totals = function (host, d) {
     var t = el('div', { class: 'tiles' + (d.cols === 3 ? ' t3' : '') }, host);
     d.items.forEach(function (it) { var x = el('div', { class: 'tile' }, t); el('div', { class: 'k' }, x, it.k); el('div', { class: 'v' }, x, it.v); if (it.s) el('div', { class: 's' }, x, it.s); });
@@ -301,6 +315,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 5 platform split ---------- */
+  /* d: {title, note, parts: [{name, color}], rows: [{name, shares: [n], total}], foot}. One bar per row (a measure), split into the parts (platforms).
+     shares: percent, in the order of parts. total: the number written at the end of the bar */
   K.platformSplit = function (host, d) {
     var c = card(host, d.title, d.note);
     legend(c, d.parts);
@@ -344,6 +360,7 @@ window.KIT = (function () {
       var gd = el('div', { class: 'gender' }, b6);
       d.gender.items.forEach(function (it, i) { var x = el('div', null, gd); x.appendChild(person(tok(i ? '--org' : '--sp'))); var t = el('div', null, x); el('b', null, t, pc(it.v)); el('span', null, t, it.name); });
     }
+    g.className = 'prof p' + g.children.length;
     if (d.foot) el('p', { class: 'fine' }, c, d.foot);
   };
 
@@ -362,7 +379,7 @@ window.KIT = (function () {
       body.replaceChildren();
       var rows = (d.picks ? d.sets[picks.join('|')] : d.rows).slice().sort(function (a, b) { return b[cur] - a[cur]; });
       if (cols) {
-        var head = [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }], at = {}, sorted = 2;
+        var head = [{ h: '#', a: 'l', cls: 'rk' }, { h: d.name, a: 'l' }], at = {}, sorted = 2;
         cols.forEach(function (k) { if (k.id === cur) sorted = head.length; at[head.length] = k.id; head.push({ h: k.label, sort: true }); head.push({ h: '', a: 'l', cls: 'barc' }); });
         var top = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, cols.map(function (k) { return r[k.id]; })); }));
         table(body, {
@@ -384,8 +401,10 @@ window.KIT = (function () {
   };
 
   /* ---------- 8 brand comparison over time ---------- */
+  /* d: {title, pickLabel, unit, months, full, brands: [{name, color, v: [n]}]}. Up to four brands, colours --b0 to --b3; more than four: kind 26.
+     Chips single brands out; the switch shows the count, the share of the brands shown, or the rank. unit: "posts" unless said */
   K.brandLines = function (host, d) {
-    var c = card(host, d.title), row = el('div', { class: 'row' }, c), bc = ctl(row, d.pickLabel || 'Brands'), measure = 'posts', on = {}, n = d.months.length, last = n - 1;
+    var c = card(host, d.title), row = el('div', { class: 'row' }, c), bc = ctl(row, d.pickLabel || 'Brands'), measure = 'posts', on = {}, n = d.months.length, last = n - 1, unit = d.unit || 'posts', U = unit.charAt(0).toUpperCase() + unit.slice(1);
     var ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
     var totals = d.months.map(function (_, i) { return d.brands.reduce(function (a, b) { return a + b.v[i]; }, 0); });
     function val(b, i) { return measure === 'posts' ? b.v[i] : measure === 'share' ? b.v[i] / totals[i] * 100 : 1 + d.brands.filter(function (o) { return o.v[i] > b.v[i]; }).length; }
@@ -396,13 +415,13 @@ window.KIT = (function () {
       ch.appendChild(document.createTextNode(b.name));
       ch.addEventListener('click', function () { on[b.name] = !on[b.name]; ch.setAttribute('aria-pressed', String(on[b.name])); draw(); });
     });
-    seg(el('div', { class: 'seg' }, ctl(row, 'Show')), [{ id: 'posts', label: 'Posts' }, { id: 'share', label: 'Share of posts' }, { id: 'rank', label: 'Rank' }], measure, function (v) { measure = v; draw(); });
+    seg(el('div', { class: 'seg' }, ctl(row, 'Show')), [{ id: 'posts', label: U }, { id: 'share', label: 'Share of ' + unit }, { id: 'rank', label: 'Rank' }], measure, function (v) { measure = v; draw(); });
     var plot = el('div', { class: 'plot' }, c);
     tableView(c, ['Month'].concat(d.brands.map(function (b) { return b.name; })), d.months.map(function (_, i) { return [d.full[i]].concat(d.brands.map(function (b) { return f0(b.v[i]); })); }));
     function draw() {
       plot.replaceChildren();
       var W = plot.clientWidth, H = 310, m = { t: 16, r: W < 520 ? 92 : 124, b: 28, l: measure === 'rank' ? 36 : 42 };
-      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': 'Posts that mention each brand, month by month' }, plot);
+      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': U + ' that mention each brand, month by month' }, plot);
       var x0 = m.l, x1 = W - m.r, x = function (i) { return x0 + (x1 - x0) * i / last; }, y, nb = d.brands.length;
       if (measure === 'rank') {
         y = function (v) { return m.t + 18 + (H - m.t - m.b - 36) * (v - 1) / Math.max(1, nb - 1); };
@@ -444,8 +463,10 @@ window.KIT = (function () {
   };
 
   /* ---------- 9 tiers over time ---------- */
+  /* d: {title, note, unit, months, full, tiers: [{name, color, v: [n]}]}. Stacked columns per month, a switch for the count or the share,
+     click a tier to single it out. unit: "posts" unless said ("mentions"). One set of numbers: per platform, put it inside K.tabs */
   K.tiersOverTime = function (host, d) {
-    var c = card(host, d.title), row = el('div', { class: 'row' }, c), tc = ctl(row, 'Tier'), mode = 'count', focus = null, chips = {}, n = d.months.length;
+    var c = card(host, d.title, d.note), row = el('div', { class: 'row' }, c), tc = ctl(row, 'Tier'), mode = 'count', focus = null, chips = {}, n = d.months.length, unit = d.unit || 'posts', U = unit.charAt(0).toUpperCase() + unit.slice(1);
     var tot = d.months.map(function (_, i) { return d.tiers.reduce(function (a, t) { return a + t.v[i]; }, 0); });
     d.tiers.forEach(function (t) {
       var ch = el('button', { type: 'button', class: 'chip tg', 'aria-pressed': 'true' }, tc); el('i', { class: 'sw' }, ch).style.background = cv(t.color);
@@ -453,13 +474,13 @@ window.KIT = (function () {
       ch.addEventListener('click', function () { focus = focus === t.name ? null : t.name; d.tiers.forEach(function (o) { chips[o.name].setAttribute('aria-pressed', String(!focus || focus === o.name)); }); draw(); });
       chips[t.name] = ch;
     });
-    seg(el('div', { class: 'seg' }, ctl(row, 'Show')), [{ id: 'count', label: 'Posts' }, { id: 'share', label: 'Share' }], mode, function (v) { mode = v; draw(); });
+    seg(el('div', { class: 'seg' }, ctl(row, 'Show')), [{ id: 'count', label: U }, { id: 'share', label: 'Share' }], mode, function (v) { mode = v; draw(); });
     var plot = el('div', { class: 'plot' }, c);
     tableView(c, ['Month'].concat(d.tiers.map(function (t) { return t.name; })).concat(['All']), d.months.map(function (_, i) { return [d.full[i]].concat(d.tiers.map(function (t) { return f0(t.v[i]); })).concat([f0(tot[i])]); }));
     function draw() {
       plot.replaceChildren();
       var W = plot.clientWidth, H = 290, m = { t: 14, r: 12, b: 28, l: 42 };
-      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': 'Posts per month, stacked by tier' }, plot);
+      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': U + ' per month, stacked by tier' }, plot);
       var tk = mode === 'share' ? [0, 25, 50, 75, 100] : ticks(Math.max.apply(null, tot)), top = tk[tk.length - 1], x0 = m.l, x1 = W - m.r, bw = (x1 - x0) / n, cw = Math.min(24, bw * 0.62);
       var y = function (v) { return m.t + (H - m.t - m.b) * (1 - v / top); };
       tk.forEach(function (t) { sv('line', { x1: x0, x2: x1, y1: y(t), y2: y(t), class: 'grid' }, svg); sv('text', { x: x0 - 8, y: y(t) + 4, class: 'ax', 'text-anchor': 'end' }, svg, mode === 'share' ? t + '%' : fk(t)); });
@@ -472,7 +493,7 @@ window.KIT = (function () {
           acc += v;
         });
         hov(sv('rect', { x: cx - bw / 2, y: m.t, width: bw, height: H - m.t - m.b, class: 'hit' }, g), function () {
-          return { t: d.full[i] + ' · ' + f0(tot[i]) + ' posts', r: d.tiers.slice().reverse().map(function (t) { return { c: t.color, v: f0(t.v[i]), l: t.name + ' · ' + Math.round(t.v[i] / tot[i] * 100) + '%' }; }) };
+          return { t: d.full[i] + ' · ' + f0(tot[i]) + ' ' + unit, r: d.tiers.slice().reverse().map(function (t) { return { c: t.color, v: f0(t.v[i]), l: t.name + ' · ' + Math.round(t.v[i] / tot[i] * 100) + '%' }; }) };
         });
         sv('text', { x: cx, y: H - 8, class: 'ax', 'text-anchor': 'middle' }, svg, mm);
       });
@@ -481,6 +502,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 9 posts per day as a calendar ---------- */
+  /* d: {title, sub, start, values: [n], unit, events: [{name, from, to, label}]}. One square per day, from start (YYYY-MM-DD), values in day order.
+     events: the days to mark, from and to as YYYY-MM-DD */
   K.calendar = function (host, d) {
     var c = card(host, d.title, d.sub), plot = el('div', { class: 'plot' }, c), Q = ['--q0', '--q1', '--q2', '--q3', '--q4'];
     var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -517,24 +540,31 @@ window.KIT = (function () {
   };
 
   /* ---------- 10 tier rules ---------- */
+  /* d: {title, unit, steps: [{name, color, n, q, eg}]}. The steps in the order the checks run; the last one is what is left (organic).
+     n: how many got this tier, q: the check as a question, eg: an example of what fires it. unit: "posts" unless said ("brand posts", "mentions").
+     The shares are whole percentages that add up to 100, as in kind 27. One set of numbers: per platform, put it inside K.tabs */
   K.tierRules = function (host, d) {
-    var total = d.steps.reduce(function (a, s) { return a + s.n; }, 0), c = card(host, d.title), left = total, n = d.steps.length;
-    el('h3', null, c, 'How ' + f0(total) + ' ' + d.unit + ' split into ' + n + ' tiers');
-    tall(c, d.steps.map(function (s, i) { return { name: s.name, v: s.n, color: s.color, dark: i === n - 1, tip: 'of all ' + d.unit }; }), true);
+    var total = d.steps.reduce(function (a, s) { return a + s.n; }, 0), c = card(host, d.title), left = total, n = d.steps.length, unit = d.unit || 'posts', sh = whole(d.steps.map(function (s) { return s.n; }));
+    el('h3', null, c, 'How ' + f0(total) + ' ' + unit + ' split into ' + n + ' tiers');
+    tall(c, d.steps.map(function (s, i) { return { name: s.name, v: s.n, color: s.color, dark: i === n - 1, tip: 'of all ' + unit, show: sh[i] + '%' }; }), true);
     var box = el('div', { class: 'steps' }, c);
     d.steps.forEach(function (s, i) {
       var st = el('div', { class: 'step' }, box), isLast = i === n - 1;
       el('div', { class: 'k' }, st, isLast ? 'No check passed' : 'Check ' + (i + 1));
       el('p', { class: 'ask' }, st, s.q);
       var t = el('div', { class: 'tier' }, st); el('i', { class: 'sw' }, t).style.background = cv(s.color); t.appendChild(document.createTextNode((isLast ? '' : 'Yes: ') + s.name));
-      var nn = el('div', { class: 'n' }, st, f0(s.n)); el('small', null, nn, pc(s.n / total * 100) + ' of posts');
+      var nn = el('div', { class: 'n' }, st, f0(s.n)); el('small', null, nn, sh[i] + '% of ' + unit);
       el('code', null, st, s.eg);
       left -= s.n;
-      if (!isLast) el('div', { class: 'on' }, st, 'No: ' + f0(left) + ' posts go on to ' + (i < n - 2 ? 'check ' + (i + 2) : d.steps[n - 1].name.toLowerCase()));
+      if (!isLast) el('div', { class: 'on' }, st, 'No: ' + f0(left) + ' ' + unit + ' go on to ' + (i < n - 2 ? 'check ' + (i + 2) : d.steps[n - 1].name.toLowerCase()));
     });
   };
 
   /* ---------- 11 how a brand is matched ---------- */
+  /* d: {title, unit, total, post: {initials, handle, meta, label: {t, n}, caption: [text or {t, n}]}, signals: [{name, v}], tags: [[tag, count]], show, never: [[what, why]]}.
+     One example post with the matched parts marked: n is the number of the signal the part belongs to (1 is the first signal).
+     signals: one bar each, v out of total. tags: the hashtags that count, the first four (or show) visible. never: what is never counted, and why.
+     The counts are for one brand on one platform: say which in the title. unit: "posts" unless said */
   K.brandMatch = function (host, d) {
     var c = card(host, d.title), two = el('div', { class: 'two' }, c), post = el('div', { class: 'post' }, two), who = el('div', { class: 'who' }, post);
     function mk(parent, text, n) { var m = el('mark', null, parent, text); el('span', { class: 'bn' }, m, String(n)); }
@@ -547,7 +577,7 @@ window.KIT = (function () {
     d.signals.forEach(function (s, i) {
       var pct = Math.round(s.v / d.total * 100), m = el('div', { class: 'meter' }, ms), nm = el('div', { class: 'nm' }, m, s.name);
       el('span', { class: 'bn' }, nm, String(i + 1));
-      var vl = el('div', { class: 'vl' }, m); el('b', null, vl, pct + '%'); vl.appendChild(document.createTextNode(' · ' + f0(s.v) + ' posts'));
+      var vl = el('div', { class: 'vl' }, m); el('b', null, vl, pct + '%'); vl.appendChild(document.createTextNode(' · ' + f0(s.v) + ' ' + (d.unit || 'posts')));
       el('i', null, el('div', { class: 'track wash' }, m)).style.width = pct + '%';
     });
     el('p', { class: 'fine' }, right, 'A post can match on more than one signal, so the shares add up to more than 100%.');
@@ -565,7 +595,9 @@ window.KIT = (function () {
   };
 
   /* ---------- 12 sentiment ---------- */
-  /* unit: what was scored, "posts" unless said ("comments"). A row's count is n. The table can be grouped: {groups: [{name, rows}]} */
+  /* bars: {title, note, unit, rows: [{name, n, pos, neu, neg}], foot}, one stacked bar per row (a platform).
+     table: {title, name, unit, show, rows: [{name, n, neg, pos, neu}]}, or grouped: {groups: [{name, rows}]} in place of rows.
+     pos, neu and neg are percent. unit: what was scored, "posts" unless said ("comments"). A row's count is n */
   var SENT = [{ name: 'Positive', color: '--pos', k: 'pos' }, { name: 'Neutral', color: '--neu', k: 'neu' }, { name: 'Negative', color: '--neg', k: 'neg' }];
   function sentN(r) { return r.n != null ? r.n : r.posts; }
   function sentBar(parent, r, unit) { return tall(parent, SENT.map(function (s) { return { name: s.name, v: r[s.k], color: s.color, dark: true, tip: 'of ' + (unit || 'posts') }; })); }
@@ -612,7 +644,7 @@ window.KIT = (function () {
 
   u.el = el; u.sv = sv; u.tok = tok; u.cv = cv; u.f0 = f0; u.fk = fk; u.pc = pc; u.ticks = ticks; u.rng = rng; u.colPath = colPath; u.rich = rich;
   u.showTip = showTip; u.hideTip = hideTip; u.hov = hov; u.seg = seg; u.ctl = ctl; u.pick = pick; u.legend = legend; u.tableView = tableView; u.spark = spark; u.person = person;
-  u.card = card; u.subH = subH; u.tall = tall; u.barList = barList; u.columns = columns; u.table = table; u.responsive = responsive;
+  u.card = card; u.subH = subH; u.tall = tall; u.capture = capture; u.whole = whole; u.barList = barList; u.columns = columns; u.table = table; u.responsive = responsive;
   K.u = u;
   return K;
 })();
@@ -628,6 +660,9 @@ window.KIT = (function () {
   function platPill(parent, p) { var x = el('span', { class: 'pill' }, parent); el('i', { class: 'sw dot' }, x).style.background = cv(PC[p]); x.appendChild(document.createTextNode(p)); return x; }
 
   /* ---------- 13 group against group ---------- */
+  /* d: {title, rowLabel, rows: [names], groups: [{name, color}, {name, color}], measures: [{id, label, unit, dp, a: [n], b: [n], title}]}.
+     Two dots per row with the gap drawn between them; a switch when there is more than one measure. a and b: one value per row for the first and the second group.
+     unit: "%" or "", dp: decimals, title: the headline for that measure. The rows are sizes, platforms or other groups; months as rows: kind 28 */
   K.groupGap = function (host, d) {
     var c = card(host, d.title), h3 = el('h3', null, c), row = el('div', { class: 'row' }, c), cur = d.measures[0].id;
     legend(row, d.groups, true).style.margin = '0';
@@ -657,6 +692,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 14 quote examples ---------- */
+  /* d: {title, lede, cols: [{title, n, color, items: [{q, by}]}], foot}. Two columns of quotes. q: the words, by: who, where and when in one line */
   K.quotes = function (host, d) {
     var c = card(host, d.title);
     if (d.lede) rich(el('p', { class: 'lede' }, c), d.lede);
@@ -670,6 +706,11 @@ window.KIT = (function () {
   };
 
   /* ---------- 15 audience profile ---------- */
+  /* genderAge: {title, n, boxes: [{v, l}], a: {name, share}, b: {name, share}, ages: [{name, a, b}], foot}. Three headline boxes and an age pyramid;
+       every bar is a share of all followers, so the bars add up to 100. One group of followers: per platform, put it inside K.tabs.
+     whereLives: {title, n, top: {v, l}, lists: [{title, n, items: [{name, v}]}]}. 100 squares with top.v filled, then bar lists. Per platform: kind 29.
+     dotRows: {title, h3, head, series: [{name, color}], max, rows: [[label, v, v, ...]]}. One row per measure, one dot per series (platform), on a scale from 0 to max percent.
+       For measures about different things; shares of one whole: kind 29 */
   K.genderAge = function (host, d) {
     var c = card(host, d.title, d.n), g = el('div', { class: 'ga' }, c), bx = el('div', { class: 'boxes' }, g), max = 0;
     d.boxes.forEach(function (b) { var x = el('div', { class: 'box' }, bx); el('b', null, x, b.v); el('span', null, x, b.l); });
@@ -717,6 +758,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 16 creator list ---------- */
+  /* d: {title, sizes: [names], trendLabel, erMax, creators: [{h, size, plat, fol, er, topic, tr: [n]}], foot}. Cards with search and size chips, and a switch to a table.
+     h: the handle without @, fol: followers, er: engagement rate in percent (its bar runs to erMax), tr: the numbers of the small trend line */
   K.creatorCards = function (host, d) {
     var c = card(host, d.title), row = el('div', { class: 'row' }, c), q = '', size = 'All', view = 'cards', erMax = d.erMax || 9;
     var inp = el('input', { class: 'search', type: 'search', placeholder: 'Search a creator or topic', 'aria-label': 'Search a creator or topic' }, row);
@@ -753,6 +796,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 17 map ---------- */
+  /* d: {title, pickLabel, tableTitle, options: [{id, label}], modes: [{id, label, of, head, count, lede}], data: {[option id]: {[mode id]: {n, states: {name: share}, cities: [[name, share]]}}}, foot}.
+     A US map shaded by state; the page also needs us-states.js. options: the picker (topics). modes: the switch (creators, audience) */
   K.stateMap = function (host, d) {
     var c = card(host), head = el('div', { class: 'maph' }, c), opt = d.options[0].id, mode = d.modes[0].id;
     el('div', { class: 'card-h' }, head, d.title);
@@ -803,6 +848,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 18 local area ---------- */
+  /* d: {title, lede, rings: [miles], centre: {name, x, y, creators, posts}, cities: [{name, x, y, creators, posts, left}], foot}. A bubble map around one place.
+     x and y: miles east and north of the centre. left: true puts the name left of the bubble. lede: text with bold parts, as in kind 24 */
   K.localArea = function (host, d) {
     var c = card(host, d.title);
     rich(el('p', { class: 'lede' }, c), d.lede);
@@ -834,6 +881,9 @@ window.KIT = (function () {
   };
 
   /* ---------- 19 event comparison ---------- */
+  /* d: {unit, verdict: {k, h, p}, events: [{name, dates, start, from, to, lift, normal, week, daily: [n], stats: [{k, v, share, s}], sentiment: {pos, neu, neg}}]}.
+     A verdict card, then one card per event. daily: one value per day from start; from and to mark the event days (all YYYY-MM-DD).
+     lift: percent over a normal week. normal and week: the two weekly counts. unit: what is counted ("posts") */
   function eventCard(host, e, unit) {
     var c = card(host), h = el('div', { class: 'evh' }, c);
     el('h3', null, h, e.name); el('span', { class: 'pill' }, h, e.dates);
@@ -878,6 +928,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 20 a creator group in focus ---------- */
+  /* d: {tiles: [{k, v, s}], size: {title, n, items: [{name, sub, v}]}, brands: {title, n, items: [{name, v, sub}]}, reach: {title, n, hd, rows: [{name, v}], lines: [{k, v, s}]}}.
+     Three tiles, then a different visual per stat: columns (size), bars (brands or topics), person icons out of ten (reach) */
   K.groupFocus = function (host, d) {
     K.totals(host, { cols: 3, items: d.tiles });
     var g = el('div', { class: 'cols3 blk' }, host);
@@ -895,6 +947,8 @@ window.KIT = (function () {
   };
 
   /* ---------- 21 target group fit ---------- */
+  /* d: {title, h3, aName, bName, a: {n, cap}, b: {n, cap}, rows: [[trait, a, b]]}. a: the audience, b: what it is compared with (an average account).
+     n: how many of 100 person icons are filled, cap: the line under them. rows: one bar per trait in percent, with b marked on it */
   K.targetFit = function (host, d) {
     var c = card(host, d.title);
     el('h3', null, c, d.h3);
@@ -914,6 +968,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 22 outlier posts ---------- */
+  /* d: {title, threshold, posts: [{x, h, p}], foot}. Each post a dot at x times its creator's normal. Posts at or over threshold are named. h: the handle, p: the platform */
   K.outlierStrip = function (host, d) {
     var c = card(host, d.title), TH = d.threshold, r = rng(7), named = [0.18, 0.5, 0.82], rest = [0.34, 0.66];
     var outs = d.posts.filter(function (p) { return p.x >= TH; }).sort(function (a, b) { return b.x - a.x; });
@@ -959,6 +1014,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 22 cross-platform creators ---------- */
+  /* d: {title, h3, platforms: [names], count, rows: [{h, brand, v: [n]}], foot}. One row per creator, one dot per platform, larger for more. count: what v counts ("Brand posts") */
   K.crossPlatform = function (host, d) {
     var c = card(host, d.title);
     if (d.h3) el('h3', null, c, d.h3);
@@ -973,7 +1029,7 @@ window.KIT = (function () {
 
   /* ---------- 23 top posts ---------- */
   /* d: {platforms, all: false to leave out the "All" chip, filter: {label, key, options}, orders: [{id, label, unit}], big, unit, rank: true, whyLabel, show, posts}
-     a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why}
+     a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why, url}. url: the post's address; without it "Open the post" is plain text
      the big number is post[big] with its unit ("views" unless said). rank: the badge is the post's place in the chosen order */
   K.postCards = function (host, d) {
     var orders = d.orders || [{ id: 'views', label: 'Most views' }, { id: 'x', label: 'Furthest above normal' }], big = d.big || 'views', unit = d.unit || 'views';
@@ -1011,7 +1067,7 @@ window.KIT = (function () {
         if (p.rows) { var kv = el('div', { class: 'kv' }, bd); p.rows.forEach(function (r) { var x = el('div', null, kv); el('span', null, x, r[0]); el('b', null, x, r[1]); }); }
         var ft = el('div', { class: 'ft' }, bd);
         if (p.why) el('div', { class: 'why' }, ft, (d.whyLabel || 'On the page because of: ') + p.why);
-        el('div', { class: 'go' }, ft, 'Open the post ↗');
+        if (p.url) el('a', { class: 'go', href: p.url, target: '_blank', rel: 'noopener' }, ft, 'Open the post ↗'); else el('div', { class: 'go' }, ft, 'Open the post ↗');
       });
       if (list.length > shown.length) el('button', { type: 'button', class: 'more' }, more, 'Show ' + (list.length - shown.length) + ' more').addEventListener('click', function () { open = true; draw(); });
     }
@@ -1019,6 +1075,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 24 written analysis ---------- */
+  /* d: {title, lede, items: [text]}. A text is a list of strings and {b: 'bold words'} parts */
   K.bullets = function (host, d) {
     var c = card(host, d.title);
     if (d.lede) rich(el('p', { class: 'lede' }, c), d.lede);
@@ -1027,6 +1084,7 @@ window.KIT = (function () {
   };
 
   /* ---------- 25 method and files ---------- */
+  /* d: {title, rows: [[term, what it means]], files: {title, lede, cols: [three headings], rows: [[column, what it holds, example]]}}. files is optional */
   K.method = function (host, d) {
     var c = card(host, d.title), dl = el('dl', { class: 'method' }, c);
     d.rows.forEach(function (r) { el('dt', null, dl, r[0]); rich(el('dd', null, dl), r[1]); });
@@ -1067,8 +1125,9 @@ window.KIT = (function () {
         return { name: b.name, v: v, t: v.reduce(function (a, x) { return a + x; }, 0) };
       }).sort(function (a, b) { return b.t - a.t; });
       var all = []; rows.forEach(function (r) { all = all.concat(r.v); }); all.sort(function (a, b) { return a - b; });
-      var cuts = [0.2, 0.4, 0.6, 0.8].map(function (q) { return all[Math.floor(q * all.length)]; });
-      function bin(v) { var b = 0; cuts.forEach(function (x) { if (v >= x) b++; }); return b; }
+      /* five shades by rank. Equal counts share a shade; the lowest count is always the lightest and the highest the darkest */
+      var mxv = all[all.length - 1], cuts = [0.2, 0.4, 0.6, 0.8].map(function (q) { return all[Math.floor(q * all.length)]; }).filter(function (x, i, a) { return a.indexOf(x) === i && x < mxv; });
+      function bin(v) { var b = 0; cuts.forEach(function (x) { if (v > x) b++; }); return cuts.length ? Math.round(b * 4 / cuts.length) : 2; }
       tv.replaceChildren();
       tableView(tv, [d.rowLabel || 'Name'].concat(d.months).concat(['All ' + n + ' months']), rows.map(function (r) { return [r.name].concat(r.v.map(f0)).concat([f0(r.t)]); }));
       plot.replaceChildren();
@@ -1220,5 +1279,18 @@ window.KIT = (function () {
       items.slice(1).forEach(function (it, i) { var x = el('div', null, kv), l = el('span', null, x); el('i', { class: 'sw' }, l).style.cssText = 'background:' + col(i + 1) + ';margin-right:8px'; l.appendChild(document.createTextNode(it.name)); el('b', null, x, pc(it.v)); });
     });
     if (d.foot) el('p', { class: 'fine' }, c, d.foot);
+  };
+
+  /* ---------- a switch around any kind ---------- */
+  /* one block for several platforms: chips on top, the kind drawn below for the chosen one. For a kind that has no switch of its own,
+     when the platforms are never added together. Not a kind: the block keeps the data-kind of the kind inside.
+     d: {label, kit, options: [{name, data}]}. kit: the kind's function name ("creatorProfile"). data: that kind's own data for this choice.
+     label: "Platform" unless said; the choice can be anything (countries, brands) */
+  K.tabs = function (host, d) {
+    var bar = el('div', { class: 'tabs' }, host), body = el('div', null, host), cur = 0, mine = [];
+    pick(bar, d.label || 'Platform', d.options.map(function (o) { return o.name; }), d.options[0].name, function (v) { d.options.forEach(function (o, i) { if (o.name === v) cur = i; }); draw(); }, PC);
+    function draw() { body.replaceChildren(); mine = K.u.capture(function () { K[d.kit](body, d.options[cur].data); }); }
+    draw();
+    responsive(function () { mine.forEach(function (f) { f(); }); });
   };
 })(window.KIT);
