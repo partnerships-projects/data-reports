@@ -17,7 +17,7 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 2. A colour means the same thing in every report: each platform, each tier, sentiment, sponsored and normal.
 3. Inside one section, each stat gets a different visual.
 4. A plain table or list is the last choice. A list gets search, filters, bars or small trend lines.
-5. A map goes in only when location is part of the ask. The map fits the report: a country, the world or a region.
+5. A map goes in only when location is part of the ask, and one map is enough: US states for a US report (kind 17), the world or Europe for a global one (kind 30). No analysis by place: no map.
 
 ## The kinds
 
@@ -43,7 +43,7 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 15 | Audience profile | Share | Headline shares, an age pyramid, a grid of squares for where the audience lives, bar lists | | Sports league report |
 | 15 | Audience measures by platform | Comparison | Dots on one scale: one row per measure, one dot per platform. For measures about different things (women, an age group). Shares of one whole, such as countries: kind 29 | A table of numbers | New |
 | 16 | Creator list | List | Creator cards with size, platform, followers, an engagement bar and a small trend. Search and size chips. A switch to a table with bars in the cells | A plain table | New |
-| 17 | Map | Map | A shaded map with a picker and a switch, next to bar lists | A map in a report where location isn't asked | Sports league report |
+| 17 | Map | Map | A shaded map of US states with a picker and a switch, next to bar lists | A map in a report where location isn't asked | Sports league report |
 | 18 | Local area deep dive | Map | A bubble map with distance rings, a city table | | Sports league report |
 | 19 | Event comparison | Comparison, trend | A verdict card; one card per event with daily columns and the event days marked | | Sports league report |
 | 20 | A creator group in focus | Share, single numbers | A different visual per stat: columns for size, bars for topics, person icons for reach | | Sports league report |
@@ -57,3 +57,4 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 27 | Tier split by name | Share, comparison | One bar per brand split into the four tiers, with all four shares written next to it and the paid share in bold. Chips for the platform | Shares written inside the bar, where the small ones don't fit | Test of 2026-12-14 |
 | 28 | Two groups over time | Trend, comparison | One line per group with the gap between them shaded, names at the line ends. Next to it three facts: the first group's share, the months each group was ahead as twelve squares, the closest and the widest month. A switch for the tier or platform | Two dots per month, which leaves half the card empty | Dona's note of 2026-12-14 |
 | 29 | Where the audience lives, per platform | Share | 100 squares per platform, coloured by country, the biggest share as a headline and the list next to the squares. Two or three platforms. Fits any shares of one whole | Dots on one scale, where one country sits far to the right and the rest in a heap | Dona's note of 2026-12-14 |
+| 30 | World map | Map | The same map by country: the world, with a closer view of Europe, a picker and a switch, next to a bar list of the top countries. Another region needs its shapes made first | A map in a report where location isn't asked. A second map when one already answers the ask | Dona's note of 2026-12-14 |

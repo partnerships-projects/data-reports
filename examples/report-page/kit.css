@@ -314,6 +314,8 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
 .map svg{width:100%;height:auto;display:block}
 .map path{stroke:#fff;stroke-width:1;cursor:default}
 .map path:hover,.map path:focus-visible{stroke:var(--navy);stroke-width:1.5}
+.map path.ctx,.map path.ctx:hover{fill:#F4F6F9;stroke:#fff;stroke-width:1}
+.map svg{max-height:560px}
 .ramp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);margin-top:6px}
 .ramp i{width:140px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--q0),var(--q4))}
 .mapg .card-h{margin-top:18px}

@@ -847,6 +847,73 @@ window.KIT = (function () {
     if (d.foot) el('p', { class: 'fine' }, c, d.foot);
   };
 
+  /* ---------- 30 world map ---------- */
+  /* d: {title, pickLabel, tableTitle, options: [{id, label}], modes: [{id, label, of, head, count, lede}], views: [{id, label, lead, aria}], data: {[option id]: {[mode id]: {n, places: {country: share}}}}, foot}.
+     A map of the world shaded by country, with a closer view of Europe; the page also needs world-countries.js. views: ids "world" and "europe", one or both; with one there is no switch.
+     lead: words put before the leader in the sentence, such as "In Europe, ". A country with no share is drawn pale. One option or one mode: that control is left out */
+  K.worldMap = function (host, d) {
+    var c = card(host), head = el('div', { class: 'maph' }, c), opt = d.options[0].id, mode = d.modes[0].id;
+    var views = d.views || [{ id: 'world', label: 'World', aria: 'the world' }], view = views[0].id;
+    el('div', { class: 'card-h' }, head, d.title);
+    var row = el('div', { class: 'row' }, head); row.style.margin = '0';
+    if (d.options.length > 1) {
+      var sel = el('select', { class: 'select', 'aria-label': d.pickLabel }, ctl(row, d.pickLabel));
+      d.options.forEach(function (o) { el('option', { value: o.id }, sel, o.label); });
+      sel.addEventListener('change', function () { opt = sel.value; draw(); });
+    }
+    if (d.modes.length > 1) seg(el('div', { class: 'seg' }, ctl(row, 'Show')), d.modes, mode, function (v) { mode = v; draw(); });
+    if (views.length > 1) seg(el('div', { class: 'seg' }, ctl(row, 'View')), views, view, function (v) { view = v; build(); draw(); });
+    var lede = el('p', { class: 'lede' }, c); lede.style.margin = '12px 0 14px';
+    var g = el('div', { class: 'mapg' }, c), left = el('div', null, g), right = el('div', null, g);
+    var holder = el('div', { class: 'map' }, left), svg, paths = {}, inView = [], cur = {};
+    var rp = el('div', { class: 'ramp' }, left); el('span', null, rp, 'Smaller share');
+    Q.forEach(function (q) { el('i', null, rp).style.cssText = 'width:22px;height:10px;border-radius:3px;background:var(' + q + ')'; });
+    el('span', null, rp, 'Larger share');
+    var tv = el('div', null, left), below = el('div', null, c);
+    function build() {
+      var V = window.WORLD_MAP[view];
+      holder.replaceChildren(); paths = {}; inView = [];
+      svg = sv('svg', { viewBox: '0 0 ' + V.box[0] + ' ' + V.box[1], role: 'img' }, holder);
+      V.shapes.forEach(function (s) {
+        var p = sv('path', { d: s.d }, svg);
+        if (s.ctx) { p.setAttribute('class', 'ctx'); return; }
+        paths[s.name] = p; inView.push(s.name);
+        hov(p, function () { return { t: s.name, r: [{ v: pc(cur.places[s.name] || 0), l: cur.of }] }; }, true);
+      });
+    }
+    function ranked(places) {
+      var all = view === 'world';
+      return Object.keys(places).filter(function (n) { return places[n] > 0 && (all || paths[n]); }).sort(function (a, b) { return places[b] - places[a]; });
+    }
+    function draw() {
+      var o = d.options.filter(function (x) { return x.id === opt; })[0], M = d.modes.filter(function (x) { return x.id === mode; })[0], V = views.filter(function (x) { return x.id === view; })[0];
+      cur = { places: d.data[opt][mode].places, of: M.of };
+      var names = ranked(cur.places), vals = names.map(function (n) { return cur.places[n]; }).sort(function (a, b) { return a - b; });
+      var cuts = [0.2, 0.4, 0.6, 0.8].map(function (q) { return vals[Math.floor(q * vals.length)]; });
+      inView.forEach(function (n) { var v = cur.places[n] || 0, b = 0; cuts.forEach(function (x) { if (v >= x) b++; }); paths[n].setAttribute('fill', v > 0 ? tok(Q[b]) : tok('--line-soft')); });
+      svg.setAttribute('aria-label', 'Map of ' + (V.aria || V.label) + ' shaded by ' + M.of + ', ' + o.label.toLowerCase());
+      lede.replaceChildren(); rich(lede, [{ b: o.label }, ' · ' + M.lede + ' ' + (V.lead || ''), { b: names[0] }, ' leads with ', { b: pc(cur.places[names[0]]) }, ', then ' + names[1] + ' and ' + names[2] + '.']);
+      right.replaceChildren();
+      el('div', { class: 'card-h' }, right, 'Top countries' + (view === 'world' ? '' : ' in ' + V.label));
+      barList(right, names.slice(0, 10).map(function (n) { return { name: n, v: cur.places[n] }; }));
+      tv.replaceChildren(); tableView(tv, ['Country', M.head], names.map(function (n) { return [n, pc(cur.places[n])]; }));
+      below.replaceChildren();
+      if (d.options.length < 2) return;
+      el('div', { class: 'sub-h' }, below, d.tableTitle + (view === 'world' ? '' : ', in ' + V.label)).style.marginTop = '22px';
+      var base = d.data[d.options[0].id][mode].places, tops = d.options.map(function (x) { var st = d.data[x.id][mode].places; return st[ranked(st)[0]]; }), top = Math.max.apply(null, tops);
+      table(below, {
+        cols: [{ h: d.pickLabel, a: 'l' }, { h: M.count }, { h: 'Largest country', a: 'l' }, { h: 'Share there' }, { h: '', a: 'l' }, { h: 'Stands out in', a: 'l' }, { h: 'Against ' + d.options[0].label.toLowerCase() }],
+        rows: d.options.map(function (x, i) {
+          var st = d.data[x.id][mode].places, ns = ranked(st);
+          var out = ns.filter(function (n) { return base[n] >= 1; }).sort(function (a, b) { return st[b] / base[b] - st[a] / base[a]; })[0];
+          return [{ t: x.label }, f0(d.data[x.id][mode].n), ns[0], { v: pc(st[ns[0]]), lead: x.id === opt }, { bar: st[ns[0]] / top, w: 120 }, i ? out : '', i ? (st[out] / base[out]).toFixed(1) + '×' : ''];
+        })
+      });
+    }
+    build(); draw();
+    if (d.foot) el('p', { class: 'fine' }, c, d.foot);
+  };
+
   /* ---------- 18 local area ---------- */
   /* d: {title, lede, rings: [miles], centre: {name, x, y, creators, posts}, cities: [{name, x, y, creators, posts, left}], foot}. A bubble map around one place.
      x and y: miles east and north of the centre. left: true puts the name left of the bubble. lede: text with bold parts, as in kind 24 */

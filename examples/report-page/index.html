@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Example report page: every kind of section</title>
-<meta name="claude:search" content="A made-up data report page about home baking on social media that shows every kind of report section in one house look: header, key findings, number tiles, charts, a shaded US map, event cards, creator cards and post cards. Light blue and white, with handwritten blue card headings and small numbered kind tags above each block.">
+<meta name="claude:search" content="A made-up data report page about home baking on social media that shows every kind of report section in one house look: header, key findings, number tiles, charts, a shaded US map and a world map, event cards, creator cards and post cards. Light blue and white, with handwritten blue card headings and small numbered kind tags above each block.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap">
@@ -74,8 +74,9 @@
     <div class="blk" data-kit="targetFit" data-src="targetFit" data-kind="21|Target group fit"></div>
   </section>
   <section class="sec" id="where">
-    <div class="sh"><h2>Where they are</h2><p>US creators and followers by state, then one area up close.</p></div>
+    <div class="sh"><h2>Where they are</h2><p>US creators and followers by state, the same by country, then one area up close.</p></div>
     <div class="blk" data-kit="stateMap" data-src="map" data-kind="17|Map"></div>
+    <div class="blk" data-kit="worldMap" data-src="worldMap" data-kind="30|World map"></div>
     <div class="blk" data-kit="localArea" data-src="local" data-kind="18|Local area deep dive"></div>
   </section>
   <section class="sec" id="events">
@@ -97,6 +98,7 @@
   </section>
 </div>
 <script src="us-states.js"></script>
+<script src="world-countries.js"></script>
 <script src="data.js"></script>
 <script src="kit.js"></script>
 <script>
