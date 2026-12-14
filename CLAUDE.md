@@ -23,7 +23,7 @@ Side area, not deliverability: don't mix it with other projects.
 | # | Skill | Output | Status |
 |---|---|---|---|
 | 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested six times on made-up briefs (last on 2026-12-10). Stable for now. Boris's review comes later, so it may still change |
-| 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10, not run by a fresh session yet. Stage 2 (the design: a visual for each data point, on sample data) built 2026-12-14, not tested yet. The section catalogue is marked (2026-12-14) and a made-up page with every kind of section is in `examples/report-page/` |
+| 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10. Stage 2 (the design: a visual for each data point, on sample data) built 2026-12-14. Both run by two fresh sessions on made-up plans on 2026-12-14; the fixes from that test are not re-tested yet. The section catalogue is marked (2026-12-14) and a made-up page with every kind of section is in `examples/report-page/` |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
 | 5 | /report-page | The page refilled from the workbook | not built |

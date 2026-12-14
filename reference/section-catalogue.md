@@ -8,6 +8,7 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 1. **Start from the plan.** Only the kinds the plan's sections need are used. No report has all of them.
 2. **This list is a start, not a limit.** When a data point fits no kind, or the report's topic calls for something different, propose a new visual and say why. The person making the report decides.
 3. **The list grows.** When a new kind worked and the person says to keep it, add a row with its date.
+4. **A kind bends before a new one is made.** Most kinds take switches, their own unit word and extra parts. The comment above each kind in `examples/report-page/kit.js` lists what it can take.
 
 ## The look
 
@@ -26,16 +27,16 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 1 | Header and scope | Single numbers | Handwritten label, title, one scope sentence, three headline numbers, jump links | A plain title with one paragraph | Sports league report |
 | 2 | Key findings | Words | Short findings side by side | | Sports league report |
 | 3 | Totals | Single numbers | Number tiles | | Sports league report |
-| 4 | Recent months against the average | Trend, comparison | Twelve months of columns with the last three highlighted, a dashed line for the average month, one headline number | Three columns alone | New |
+| 4 | Recent months against the average | Trend, comparison | Twelve months of columns with the last three highlighted, a dashed line for the average month, one headline number. Switches when there is more than one series (per platform, posts or creators) | Three columns alone | New |
 | 5 | Platform split | Share | One bar per measure, split by platform | A card per group with a row per platform | Sports league report |
 | 6 | Creator profile | Share | One mixed card: donut, columns, a big share, bars and icons | Plain number tiles; lists of counts | Sports league report |
-| 7 | Ranking table | Ranking | Rows with bars inside the table, a small trend line per row, a switch for the measure | A plain leaderboard | Sports league report |
-| 8 | Brand comparison over time | Trend, comparison | One line per brand, all always drawn, names at the line ends. Brand chips, and a switch for posts, share or rank | A picker that hides the other brands | New |
+| 7 | Ranking table | Ranking | Rows with bars inside the table, a small trend line per row when there is one, a switch for the measure. Or several counts side by side, sorted by a click on the heading | A plain leaderboard | Sports league report |
+| 8 | Brand comparison over time | Trend, comparison | One line per brand, all always drawn, names at the line ends. Brand chips, and a switch for posts, share or rank. Up to four brands; more than four: kind 26 | A picker that hides the other brands | New |
 | 9 | Tiers over time | Trend, share | One stacked column chart for the four tiers, a switch for posts or share, click a tier to single it out | Four small charts, one per tier | New |
 | 9 | Posts per day | Trend | A calendar of squares, darker for more posts, event days marked | A small chart per group | New |
 | 10 | Tier rules | Share | A bar split into the four tiers, then the checks in the order they run, each with its count and what moves on | A card per tier | New |
 | 11 | How a brand is matched | Share | One example post with the matched parts marked, next to a bar per signal. Hashtags folded to the top few. What is never counted is listed | The full list of accounts and hashtags | New |
-| 12 | Sentiment | Share | One stacked bar per platform; a table with a bar that leans positive or negative | | Sports league report |
+| 12 | Sentiment | Share | One stacked bar per platform; a table with a bar that leans positive or negative. Says what was scored: posts or comments | | Sports league report |
 | 13 | Group against group | Comparison | Two dots per row with the gap drawn between them, a switch for the measure | Tiles and stacked bars per group | New |
 | 14 | Quote examples | Words | Two columns of quotes | | Sports league report |
 | 15 | Audience profile | Share | Headline shares, an age pyramid, a grid of squares for where the audience lives, bar lists | | Sports league report |
@@ -48,6 +49,8 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 21 | Target group fit | Comparison, share | The audience as 100 person icons next to an average account; one bar per trait with the average marked | A card per target group with a small chart | New |
 | 22 | Outlier posts | Comparison, list | Each post a dot, placed by how far above its creator's normal it is. Outliers named | A plain table | New |
 | 22 | Cross-platform creators | List | A grid of dots: one row per creator, one column per platform | A plain table | New |
-| 23 | Top posts | List | Post cards: views first, how far above the creator's normal, why the post is on the page. Platform chips and an order switch | A plain table | New |
+| 23 | Top posts | List | Post cards: the main number first, then what the plan has: how far above the creator's normal, the date, the tier, why the post is on the page. Platform chips, an order switch, a brand picker when the posts are per brand | A plain table | New |
 | 24 | Written analysis | Words | Bullets written from the data | | Tournament brand mentions job |
 | 25 | Method and files | Words | A method card in plain words; a preview of the file columns | | Tournament brand mentions job |
+| 26 | Many names by month | Trend, comparison | A grid: one row per brand, kind or topic, one square per month, darker for more, the total at the end of the row. Chips and switches above it | A line chart with more than four lines | Test of 2026-12-14 |
+| 27 | Tier split by name | Share, comparison | One bar per brand split into the four tiers, with all four shares written next to it and the paid share in bold. Chips for the platform | Shares written inside the bar, where the small ones don't fit | Test of 2026-12-14 |

@@ -188,7 +188,7 @@ window.KIT = (function () {
   function table(parent, d) {
     var w = el('div', { class: 'tw' }, parent), t = el('table', null, w), hr = el('tr', null, el('thead', null, t));
     d.cols.forEach(function (c, i) {
-      var th = el('th', { class: (c.a || '') + (c.sort ? ' sort' : '') }, hr, c.h || '');
+      var th = el('th', { class: (c.a || '') + (c.cls ? ' ' + c.cls : '') + (c.sort ? ' sort' : '') }, hr, c.h || '');
       if (c.sort) {
         th.setAttribute('tabindex', '0'); th.setAttribute('role', 'button');
         if (d.sorted === i) { th.setAttribute('aria-sort', 'descending'); th.textContent = c.h + ' ↓'; }
@@ -204,7 +204,7 @@ window.KIT = (function () {
       shown++;
       if (d.show && shown > d.show) { tr.hidden = true; hidden.push(tr); }
       r.forEach(function (c, i) {
-        var a = d.cols[i].a || '', td = el('td', { class: a }, tr);
+        var a = (d.cols[i].a || '') + (d.cols[i].cls ? ' ' + d.cols[i].cls : ''), td = el('td', { class: a }, tr);
         if (c == null) return;
         if (typeof c !== 'object') { td.textContent = c; return; }
         if (c.text != null) { td.textContent = c.text; if (c.wrap) td.className = a + ' wrap-c'; if (c.mono) td.style.cssText = 'font-family:var(--mono);font-size:13px'; }
@@ -262,33 +262,42 @@ window.KIT = (function () {
   };
 
   /* ---------- 4 recent months against the average ---------- */
+  /* one series: {values, unit, caption}
+     several, behind switches: {picks: [{label, options: [{id, label}]}], sets: {'id|id': {values, unit, caption}}} */
   K.recentMonths = function (host, d) {
-    var n = d.values.length, rc = d.recent || 3, data = d.values;
-    var base = data.slice(0, n - rc).reduce(function (a, b) { return a + b; }, 0) / (n - rc);
-    var recent = data.slice(n - rc).reduce(function (a, b) { return a + b; }, 0) / rc, lift = Math.round((recent / base - 1) * 100);
-    var c = card(host, d.title), st = el('div', { class: 'stat' }, c);
-    el('b', null, st, (lift >= 0 ? '+' : '') + lift + '%'); el('span', null, st, d.caption);
-    var plot = el('div', { class: 'plot' }, c);
-    el('p', { class: 'fine' }, c, 'Average month: the mean of the ' + (n - rc) + ' months before, ' + f0(base) + ' ' + d.unit + '.');
-    tableView(c, ['Month', d.unit.charAt(0).toUpperCase() + d.unit.slice(1), 'Against the average month'], data.map(function (v, i) { return [d.full[i], f0(v), (v >= base ? '+' : '') + Math.round((v / base - 1) * 100) + '%']; }));
-    responsive(function () {
+    var c = card(host, d.title), cur = (d.picks || []).map(function (p) { return p.options[0].id; });
+    if (d.picks) {
+      var row = el('div', { class: 'row' }, c);
+      d.picks.forEach(function (p, pi) { seg(el('div', { class: 'seg' }, ctl(row, p.label)), p.options, cur[pi], function (v) { cur[pi] = v; draw(); }); });
+    }
+    var st = el('div', { class: 'stat' }, c), big = el('b', null, st), cap = el('span', null, st);
+    var plot = el('div', { class: 'plot' }, c), fine = el('p', { class: 'fine' }, c), tv = el('div', null, c);
+    function draw() {
+      var S = d.picks ? d.sets[cur.join('|')] : d, data = S.values, unit = S.unit || d.unit, n = data.length, rc = d.recent || 3;
+      var base = data.slice(0, n - rc).reduce(function (a, b) { return a + b; }, 0) / (n - rc);
+      var recent = data.slice(n - rc).reduce(function (a, b) { return a + b; }, 0) / rc, lift = Math.round((recent / base - 1) * 100);
+      big.textContent = (lift >= 0 ? '+' : '') + lift + '%'; cap.textContent = S.caption || d.caption || '';
+      fine.textContent = 'Average month: the mean of the ' + (n - rc) + ' months before, ' + f0(base) + ' ' + unit + '.';
+      tv.replaceChildren();
+      tableView(tv, ['Month', unit.charAt(0).toUpperCase() + unit.slice(1), 'Against the average month'], data.map(function (v, i) { return [d.full[i], f0(v), (v >= base ? '+' : '') + Math.round((v / base - 1) * 100) + '%']; }));
       plot.replaceChildren();
       var W = plot.clientWidth, H = 270, m = { t: 26, r: W < 520 ? 96 : 118, b: 28, l: 42 };
-      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': d.unit + ' per month, the last ' + rc + ' months highlighted against the average month' }, plot);
+      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': unit + ' per month, the last ' + rc + ' months highlighted against the average month' }, plot);
       var tk = ticks(Math.max.apply(null, data)), top = tk[tk.length - 1], x0 = m.l, x1 = W - m.r, bw = (x1 - x0) / n, cw = Math.min(24, bw * 0.62), tight = bw < 30;
       var y = function (v) { return m.t + (H - m.t - m.b) * (1 - v / top); };
       tk.forEach(function (t) { sv('line', { x1: x0, x2: x1, y1: y(t), y2: y(t), class: 'grid' }, svg); sv('text', { x: x0 - 8, y: y(t) + 4, class: 'ax', 'text-anchor': 'end' }, svg, fk(t)); });
       data.forEach(function (v, i) {
         var isR = i >= n - rc, cx = x0 + bw * i + bw / 2, df = Math.round((v / base - 1) * 100);
         var p = sv('path', { d: colPath(cx - cw / 2, y(v), cw, y(0) - y(v), 4), fill: tok(isR ? '--blue' : '--q1') }, svg);
-        hov(p, function () { return { t: d.full[i], r: [{ v: f0(v), l: d.unit }, { v: (df >= 0 ? '+' : '') + df + '%', l: 'against the average month' }] }; });
+        hov(p, function () { return { t: d.full[i], r: [{ v: f0(v), l: unit }, { v: (df >= 0 ? '+' : '') + df + '%', l: 'against the average month' }] }; });
         if (!tight || (isR ? i === n - 1 : i % 3 === 0)) sv('text', { x: cx, y: H - 8, class: isR ? 'lbl' : 'ax', 'text-anchor': 'middle' }, svg, d.months[i]);
         if (isR && (!tight || i === n - 1)) sv('text', { x: cx, y: y(v) - 7, class: 'lbl', 'text-anchor': 'middle' }, svg, (df >= 0 ? '+' : '') + df + '%');
       });
       sv('line', { x1: x0, x2: x1, y1: y(base), y2: y(base), class: 'ref' }, svg);
       sv('text', { x: x1 + 8, y: y(base) - 2, class: 'lbl2' }, svg, 'Average month');
       sv('text', { x: x1 + 8, y: y(base) + 13, class: 'lbl' }, svg, f0(base));
-    });
+    }
+    responsive(draw);
   };
 
   /* ---------- 5 platform split ---------- */
@@ -306,43 +315,68 @@ window.KIT = (function () {
   };
 
   /* ---------- 6 creator profile ---------- */
+  /* every part is optional: donut, cols, country, states, gender. A part the plan has no data for is left out of the data */
   K.creatorProfile = function (host, d) {
     var c = card(host, d.title);
-    rich(el('p', { class: 'lede' }, c), d.lede);
+    if (d.lede) rich(el('p', { class: 'lede' }, c), d.lede);
     var g = el('div', { class: 'prof' }, c), RAMP = ['#12305C', '#1F56A8', '#3483E1', '#7DB3F0', '#BCD6F6', '#DDE8F7'];
-    var b1 = el('div', null, g); subH(b1, d.donut.title, d.donut.n);
-    var dn = el('div', { class: 'donut' }, b1), R = 46, C = 2 * Math.PI * R, tot = d.donut.items.reduce(function (a, i) { return a + i.v; }, 0), off = 0;
-    var s = sv('svg', { width: 124, height: 124, viewBox: '0 0 124 124', role: 'img', 'aria-label': d.donut.items.map(function (i) { return i.name + ' ' + pc(i.v); }).join(', ') }, dn);
-    d.donut.items.forEach(function (it, i) {
-      var len = it.v / tot * C, seg1 = sv('circle', { cx: 62, cy: 62, r: R, fill: 'none', stroke: RAMP[i % 6], 'stroke-width': 22, 'stroke-dasharray': Math.max(0, len - 2) + ' ' + (C - len + 2), 'stroke-dashoffset': -off, transform: 'rotate(-90 62 62)' }, s);
-      hov(seg1, function () { return { t: it.name, r: [{ v: pc(it.v), l: 'of creators' }] }; });
-      off += len;
-    });
-    var dl = el('div', { class: 'dl' }, dn);
-    d.donut.items.forEach(function (it, i) { var r = el('div', null, dl); el('i', { class: 'sw' }, r).style.background = RAMP[i % 6]; el('span', null, r, it.name); el('b', null, r, pc(it.v)); });
-    d.cols.forEach(function (cl) { var b = el('div', null, g); subH(b, cl.title, cl.n); columns(b, cl.items, 130); });
-    var b4 = el('div', null, g); subH(b4, d.country.title, d.country.n);
-    var bs = el('div', { class: 'bigshare' }, b4); el('b', null, bs, pc(d.country.top.v)); el('span', null, bs, d.country.top.name);
-    var kv = el('div', { class: 'kv' }, b4); d.country.items.forEach(function (it) { var r = el('div', null, kv); el('span', null, r, it.name); el('b', null, r, pc(it.v)); });
-    var b5 = el('div', null, g); subH(b5, d.states.title, d.states.n); barList(b5, d.states.items);
-    var b6 = el('div', null, g); subH(b6, d.gender.title, d.gender.n);
-    var gd = el('div', { class: 'gender' }, b6);
-    d.gender.items.forEach(function (it, i) { var x = el('div', null, gd); x.appendChild(person(tok(i ? '--org' : '--sp'))); var t = el('div', null, x); el('b', null, t, pc(it.v)); el('span', null, t, it.name); });
+    if (d.donut) {
+      var b1 = el('div', null, g); subH(b1, d.donut.title, d.donut.n);
+      var dn = el('div', { class: 'donut' }, b1), R = 46, C = 2 * Math.PI * R, tot = d.donut.items.reduce(function (a, i) { return a + i.v; }, 0), off = 0;
+      var s = sv('svg', { width: 124, height: 124, viewBox: '0 0 124 124', role: 'img', 'aria-label': d.donut.items.map(function (i) { return i.name + ' ' + pc(i.v); }).join(', ') }, dn);
+      d.donut.items.forEach(function (it, i) {
+        var len = it.v / tot * C, seg1 = sv('circle', { cx: 62, cy: 62, r: R, fill: 'none', stroke: RAMP[i % 6], 'stroke-width': 22, 'stroke-dasharray': Math.max(0, len - 2) + ' ' + (C - len + 2), 'stroke-dashoffset': -off, transform: 'rotate(-90 62 62)' }, s);
+        hov(seg1, function () { return { t: it.name, r: [{ v: pc(it.v), l: d.donut.of || 'of creators' }] }; });
+        off += len;
+      });
+      var dl = el('div', { class: 'dl' }, dn);
+      d.donut.items.forEach(function (it, i) { var r = el('div', null, dl); el('i', { class: 'sw' }, r).style.background = RAMP[i % 6]; el('span', null, r, it.name); el('b', null, r, pc(it.v)); });
+    }
+    (d.cols || []).forEach(function (cl) { var b = el('div', null, g); subH(b, cl.title, cl.n); columns(b, cl.items, 130); });
+    if (d.country) {
+      var b4 = el('div', null, g); subH(b4, d.country.title, d.country.n);
+      var bs = el('div', { class: 'bigshare' }, b4); el('b', null, bs, pc(d.country.top.v)); el('span', null, bs, d.country.top.name);
+      var kv = el('div', { class: 'kv' }, b4); d.country.items.forEach(function (it) { var r = el('div', null, kv); el('span', null, r, it.name); el('b', null, r, pc(it.v)); });
+    }
+    if (d.states) { var b5 = el('div', null, g); subH(b5, d.states.title, d.states.n); barList(b5, d.states.items); }
+    if (d.gender) {
+      var b6 = el('div', null, g); subH(b6, d.gender.title, d.gender.n);
+      var gd = el('div', { class: 'gender' }, b6);
+      d.gender.items.forEach(function (it, i) { var x = el('div', null, gd); x.appendChild(person(tok(i ? '--org' : '--sp'))); var t = el('div', null, x); el('b', null, t, pc(it.v)); el('span', null, t, it.name); });
+    }
     if (d.foot) el('p', { class: 'fine' }, c, d.foot);
   };
 
   /* ---------- 7 ranking table ---------- */
+  /* rank by one measure at a time: {measures: [{id, label, total}], rows: [{name, [id]: n, trend}], trendLabel}. No trendLabel: no trend column
+     or several counts side by side, click a heading to sort: {columns: [{id, label}], rows}
+     either can sit behind switches: {picks: [{label, options: [{id, label}]}], sets: {'id|id': rows}} */
   K.rankingTable = function (host, d) {
-    var c = card(host, d.title), row = el('div', { class: 'row' }, c), cur = d.measures[0].id, body = el('div', null, c);
-    seg(el('div', { class: 'seg' }, ctl(row, 'Rank by')), d.measures, cur, function (v) { cur = v; draw(); });
+    var c = card(host, d.title), row = el('div', { class: 'row' }, c), body = el('div', { class: d.columns ? 'multi' : '' }, c);
+    var picks = (d.picks || []).map(function (p) { return p.options[0].id; }), cols = d.columns, cur = (cols || d.measures)[0].id;
+    (d.picks || []).forEach(function (p, pi) { seg(el('div', { class: 'seg' }, ctl(row, p.label)), p.options, picks[pi], function (v) { picks[pi] = v; draw(); }); });
+    if (!cols && d.measures.length > 1) seg(el('div', { class: 'seg' }, ctl(row, 'Rank by')), d.measures, cur, function (v) { cur = v; draw(); });
+    if (!row.children.length) row.remove();
+    function num(v) { return v >= 1e6 ? fk(v) : f0(v); }
     function draw() {
       body.replaceChildren();
-      var m = d.measures.filter(function (x) { return x.id === cur; })[0];
-      var rows = d.rows.slice().sort(function (a, b) { return b[cur] - a[cur]; }), max = rows[0][cur], tot = m.total || rows.reduce(function (a, r) { return a + r[cur]; }, 0);
+      var rows = (d.picks ? d.sets[picks.join('|')] : d.rows).slice().sort(function (a, b) { return b[cur] - a[cur]; });
+      if (cols) {
+        var head = [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }], at = {}, sorted = 2;
+        cols.forEach(function (k) { if (k.id === cur) sorted = head.length; at[head.length] = k.id; head.push({ h: k.label, sort: true }); head.push({ h: '', a: 'l', cls: 'barc' }); });
+        var top = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, cols.map(function (k) { return r[k.id]; })); }));
+        table(body, {
+          show: d.show, sorted: sorted, onSort: function (i) { cur = at[i]; draw(); }, cols: head,
+          rows: rows.map(function (r, i) { var o = [i + 1, { t: r.name }]; cols.forEach(function (k) { o.push(num(r[k.id])); o.push({ bar: r[k.id] / top, w: 120 }); }); return o; })
+        });
+        return;
+      }
+      var m = d.measures.filter(function (x) { return x.id === cur; })[0], max = rows[0][cur], tot = m.total || rows.reduce(function (a, r) { return a + r[cur]; }, 0);
+      var hd = [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }, { h: m.label }, { h: '', a: 'l' }, { h: m.total ? 'Share of all ' + m.label.toLowerCase() : 'Share' }];
+      if (d.trendLabel) hd.push({ h: d.trendLabel, a: 'c' });
       table(body, {
-        show: d.show,
-        cols: [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }, { h: m.label }, { h: '', a: 'l' }, { h: m.total ? 'Share of all ' + m.label.toLowerCase() : 'Share' }, { h: d.trendLabel, a: 'c' }],
-        rows: rows.map(function (r, i) { return [i + 1, { t: r.name }, r[cur] >= 1e6 ? fk(r[cur]) : f0(r[cur]), { bar: r[cur] / max }, pc(r[cur] / tot * 100), { mini: r.trend }]; })
+        show: d.show, cols: hd,
+        rows: rows.map(function (r, i) { var o = [i + 1, { t: r.name }, num(r[cur]), { bar: r[cur] / max }, pc(r[cur] / tot * 100)]; if (d.trendLabel) o.push({ mini: r.trend }); return o; })
       });
     }
     draw();
@@ -531,26 +565,34 @@ window.KIT = (function () {
   };
 
   /* ---------- 12 sentiment ---------- */
+  /* unit: what was scored, "posts" unless said ("comments"). A row's count is n. The table can be grouped: {groups: [{name, rows}]} */
   var SENT = [{ name: 'Positive', color: '--pos', k: 'pos' }, { name: 'Neutral', color: '--neu', k: 'neu' }, { name: 'Negative', color: '--neg', k: 'neg' }];
-  function sentBar(parent, r) { return tall(parent, SENT.map(function (s) { return { name: s.name, v: r[s.k], color: s.color, dark: true, tip: 'of posts' }; })); }
+  function sentN(r) { return r.n != null ? r.n : r.posts; }
+  function sentBar(parent, r, unit) { return tall(parent, SENT.map(function (s) { return { name: s.name, v: r[s.k], color: s.color, dark: true, tip: 'of ' + (unit || 'posts') }; })); }
   K.sentimentBars = function (host, d) {
-    var c = card(host, d.title, d.note); legend(c, SENT);
+    var unit = d.unit || 'posts', c = card(host, d.title, d.note); legend(c, SENT);
     var g = el('div', { class: 'split two' }, c);
-    d.rows.forEach(function (r) { var sr = el('div', { class: 'sr' }, g), n = el('div', { class: 'n' }, sr, r.name); if (r.posts) el('small', null, n, f0(r.posts) + ' posts'); sentBar(sr, r); });
+    d.rows.forEach(function (r) { var sr = el('div', { class: 'sr' }, g), n = el('div', { class: 'n' }, sr, r.name); if (sentN(r)) el('small', null, n, f0(sentN(r)) + ' ' + unit); sentBar(sr, r, unit); });
+    if (d.foot) el('p', { class: 'fine' }, c, d.foot);
   };
   K.sentimentTable = function (host, d) {
-    var c = card(host, d.title), body = el('div', null, c), KEYS = { 2: 'posts', 3: 'neg', 5: 'pos' }, sorted = 2;
+    var unit = d.unit || 'posts', U = unit.charAt(0).toUpperCase() + unit.slice(1), c = card(host, d.title), body = el('div', null, c), KEYS = { 2: 'n', 3: 'neg', 5: 'pos' }, sorted = 2;
+    function val(r, k) { return k === 'n' ? sentN(r) : r[k]; }
     function draw() {
       body.replaceChildren();
-      var rows = d.rows.slice().sort(function (a, b) { return b[KEYS[sorted]] - a[KEYS[sorted]]; });
+      var out = [];
+      (d.groups || [{ rows: d.rows }]).forEach(function (g) {
+        if (g.name) out.push({ group: g.name });
+        g.rows.slice().sort(function (a, b) { return val(b, KEYS[sorted]) - val(a, KEYS[sorted]); }).forEach(function (r, i) { out.push([i + 1, { t: r.name }, f0(sentN(r)), r.neg + '%', { div: [r.neg, r.pos] }, r.pos + '%', r.neu + '%']); });
+      });
       table(body, {
-        show: d.show, sorted: sorted, onSort: function (i) { sorted = i; draw(); },
-        cols: [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }, { h: 'Posts', sort: true }, { h: 'Negative', sort: true }, { h: '', a: 'c' }, { h: 'Positive', a: 'l', sort: true }, { h: 'Neutral' }],
-        rows: rows.map(function (r, i) { return [i + 1, { t: r.name }, f0(r.posts), r.neg + '%', { div: [r.neg, r.pos] }, r.pos + '%', r.neu + '%']; })
+        show: d.groups ? null : d.show, sorted: sorted, onSort: function (i) { sorted = i; draw(); },
+        cols: [{ h: '#', a: 'l' }, { h: d.name, a: 'l' }, { h: U, sort: true }, { h: 'Negative', sort: true }, { h: '', a: 'c' }, { h: 'Positive', a: 'l', sort: true }, { h: 'Neutral' }],
+        rows: out
       });
     }
     draw();
-    el('p', { class: 'fine' }, c, 'Click Posts, Positive or Negative to sort.');
+    el('p', { class: 'fine' }, c, 'Click ' + U + ', Positive or Negative to sort.');
   };
   K.sentBar = sentBar;
 
@@ -575,7 +617,7 @@ window.KIT = (function () {
   return K;
 })();
 
-/* kinds 13 to 25 */
+/* kinds 13 to 27 */
 (function (K) {
   'use strict';
   var u = K.u, el = u.el, sv = u.sv, tok = u.tok, cv = u.cv, f0 = u.f0, fk = u.fk, pc = u.pc, ticks = u.ticks, rng = u.rng, colPath = u.colPath, rich = u.rich,
@@ -930,26 +972,48 @@ window.KIT = (function () {
   };
 
   /* ---------- 23 top posts ---------- */
+  /* d: {platforms, all: false to leave out the "All" chip, filter: {label, key, options}, orders: [{id, label, unit}], big, unit, rank: true, whyLabel, show, posts}
+     a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why}
+     the big number is post[big] with its unit ("views" unless said). rank: the badge is the post's place in the chosen order */
   K.postCards = function (host, d) {
-    var c = card(host, d.title), row = el('div', { class: 'row' }, c), plat = 'All', sort = 'views';
-    pick(row, 'Platform', ['All'].concat(d.platforms), plat, function (v) { plat = v; draw(); }, PC);
-    seg(el('div', { class: 'seg' }, ctl(row, 'Order')), [{ id: 'views', label: 'Most views' }, { id: 'x', label: 'Furthest above normal' }], sort, function (v) { sort = v; draw(); });
-    var out = el('div', { class: 'cards' }, c);
+    var orders = d.orders || [{ id: 'views', label: 'Most views' }, { id: 'x', label: 'Furthest above normal' }], big = d.big || 'views', unit = d.unit || 'views';
+    var c = card(host, d.title), row = el('div', { class: 'row' }, c), plat = d.all === false ? d.platforms[0] : 'All', sort = orders[0].id, filt = 'All', open = false;
+    if (d.filter) {
+      var sel = el('select', { class: 'select', 'aria-label': d.filter.label }, ctl(row, d.filter.label));
+      el('option', { value: 'All' }, sel, 'All ' + d.filter.options.length + ' ' + d.filter.label.toLowerCase() + 's');
+      d.filter.options.forEach(function (o) { el('option', { value: o }, sel, o); });
+      sel.addEventListener('change', function () { filt = sel.value; open = false; draw(); });
+    }
+    if (d.platforms && d.platforms.length > 1) pick(row, 'Platform', (d.all === false ? [] : ['All']).concat(d.platforms), plat, function (v) { plat = v; open = false; draw(); }, PC);
+    if (orders.length > 1) seg(el('div', { class: 'seg' }, ctl(row, 'Order')), orders, sort, function (v) { sort = v; draw(); });
+    if (!row.children.length) row.remove();
+    var out = el('div', { class: 'cards' }, c), more = el('div', null, c);
     if (d.foot) el('p', { class: 'fine' }, c, d.foot);
     function draw() {
-      out.replaceChildren();
-      d.posts.filter(function (p) { return plat === 'All' || p.plat === plat; }).sort(function (a, b) { return b[sort] - a[sort]; }).forEach(function (p) {
+      out.replaceChildren(); more.replaceChildren();
+      var list = d.posts.filter(function (p) { return (plat === 'All' || p.plat === plat) && (filt === 'All' || p[d.filter.key] === filt); }).sort(function (a, b) { return b[sort] - a[sort]; });
+      if (!list.length) { el('div', { class: 'empty' }, out, 'No post for this choice. Pick another one.'); return; }
+      var shown = open || !d.show ? list : list.slice(0, d.show), by = orders.filter(function (o) { return o.id === sort; })[0];
+      shown.forEach(function (p, i) {
         var a = el('article', { class: 'pc' }, out), th = el('div', { class: 'th' }, a);
-        el('small', null, el('div', { class: 'v' }, th, fk(p.views)), 'views');
+        el('small', { class: unit.length > 8 ? 'long' : '' }, el('div', { class: 'v' }, th, fk(p[big])), unit);
         platPill(th, p.plat).style.background = '#fff';
         var bd = el('div', { class: 'bd' }, a);
-        el('span', { class: 'x' }, bd, p.x + "× this creator's normal");
+        var badge = d.rank ? '#' + (i + 1) + (plat === 'All' ? '' : ' on ' + plat) + ' by ' + (by.unit || by.label.toLowerCase()) : p.x != null ? p.x + "× this creator's normal" : p.badge;
+        if (badge) el('span', { class: 'x' }, bd, badge);
         el('div', { class: 'h' }, bd, '@' + p.h);
         el('p', { class: 'cap' }, bd, p.cap);
-        if (p.tier) { var t = el('span', { class: 'pill' }, bd); t.style.alignSelf = 'flex-start'; el('i', { class: 'sw' }, t).style.background = cv(TC[p.tier]); t.appendChild(document.createTextNode(p.tier)); }
-        el('div', { class: 'why' }, bd, 'On the page because of: ' + p.why);
-        el('div', { class: 'go' }, bd, 'Open the post ↗');
+        if (p.tier || p.pills) {
+          var pl = el('div', { class: 'pills' }, bd);
+          if (p.tier) { var t = el('span', { class: 'pill' }, pl); el('i', { class: 'sw' }, t).style.background = cv(TC[p.tier]); t.appendChild(document.createTextNode(p.tier)); }
+          (p.pills || []).forEach(function (x) { el('span', { class: 'pill' }, pl, x); });
+        }
+        if (p.rows) { var kv = el('div', { class: 'kv' }, bd); p.rows.forEach(function (r) { var x = el('div', null, kv); el('span', null, x, r[0]); el('b', null, x, r[1]); }); }
+        var ft = el('div', { class: 'ft' }, bd);
+        if (p.why) el('div', { class: 'why' }, ft, (d.whyLabel || 'On the page because of: ') + p.why);
+        el('div', { class: 'go' }, ft, 'Open the post ↗');
       });
+      if (list.length > shown.length) el('button', { type: 'button', class: 'more' }, more, 'Show ' + (list.length - shown.length) + ' more').addEventListener('click', function () { open = true; draw(); });
     }
     draw();
   };
@@ -970,5 +1034,100 @@ window.KIT = (function () {
     var c2 = card(host, d.files.title);
     if (d.files.lede) el('p', { class: 'lede' }, c2, d.files.lede);
     table(c2, { cols: d.files.cols.map(function (h) { return { h: h, a: 'l' }; }), rows: d.files.rows.map(function (r) { return r.map(function (x, i) { return { text: x, mono: i === 0, wrap: i === 1 }; }); }) });
+  };
+
+  /* ---------- 26 many names by month ---------- */
+  /* one row per brand, kind or topic, one square per month, darker for more. For more names than the four lines of kind 8 can hold.
+     d: {title, note, rowLabel, unit, months, full, dims, rows: [{name, v}], foot}
+     dims are the controls above the grid, in order. {label, options: [{id, label}]} is a switch: one is picked.
+     {label, options: ['Instagram', ...], all: true} are chips: "All" adds them up.
+     a row's v is nested by each dim's options in that order and ends in one number per month. No dims: v is the list of months */
+  K.monthGrid = function (host, d) {
+    var dims = d.dims || [], cur = dims.map(function (m) { return m.all ? 'All' : m.options[0].id; }), n = d.months.length, unit = d.unit || 'posts';
+    var c = card(host, d.title, d.note), row = el('div', { class: 'row' }, c);
+    dims.forEach(function (m, mi) {
+      if (m.all) pick(row, m.label, ['All'].concat(m.options), 'All', function (v) { cur[mi] = v; draw(); }, m.label === 'Platform' ? PC : null);
+      else seg(el('div', { class: 'seg' }, ctl(row, m.label)), m.options, cur[mi], function (v) { cur[mi] = v; draw(); });
+    });
+    if (!dims.length) row.remove();
+    var lg = el('div', { class: 'legend' }, c), l1 = el('span', null, lg, 'Fewer ' + unit);
+    Q.forEach(function (q) { el('i', { class: 'sw' }, l1).style.cssText = 'width:14px;height:14px;background:var(' + q + ')'; });
+    l1.appendChild(document.createTextNode('More ' + unit));
+    var plot = el('div', { class: 'plot' }, c), tv = el('div', null, c);
+    if (d.foot) el('p', { class: 'fine' }, c, d.foot);
+    function val(node, mi, i) {
+      if (mi === dims.length) return node[i];
+      var m = dims[mi];
+      if (m.all && cur[mi] === 'All') return m.options.reduce(function (a, o) { return a + val(node[o], mi + 1, i); }, 0);
+      return val(node[cur[mi]], mi + 1, i);
+    }
+    function draw() {
+      var rows = d.rows.map(function (b) {
+        var v = d.months.map(function (_, i) { return val(b.v, 0, i); });
+        return { name: b.name, v: v, t: v.reduce(function (a, x) { return a + x; }, 0) };
+      }).sort(function (a, b) { return b.t - a.t; });
+      var all = []; rows.forEach(function (r) { all = all.concat(r.v); }); all.sort(function (a, b) { return a - b; });
+      var cuts = [0.2, 0.4, 0.6, 0.8].map(function (q) { return all[Math.floor(q * all.length)]; });
+      function bin(v) { var b = 0; cuts.forEach(function (x) { if (v >= x) b++; }); return b; }
+      tv.replaceChildren();
+      tableView(tv, [d.rowLabel || 'Name'].concat(d.months).concat(['All ' + n + ' months']), rows.map(function (r) { return [r.name].concat(r.v.map(f0)).concat([f0(r.t)]); }));
+      plot.replaceChildren();
+      var W = plot.clientWidth, small = W < 520, longest = Math.max.apply(null, rows.map(function (r) { return r.name.length; }));
+      var left = Math.min(small ? 96 : 190, 14 + longest * (small ? 6.4 : 7.4)), right = small ? 46 : 64, top = 22, gap = small ? 2 : 4, rh = small ? 26 : 34;
+      var cw = (W - left - right) / n, H = top + rh * rows.length;
+      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': unit + ' per ' + (d.rowLabel || 'name').toLowerCase() + ' and month, darker squares mean more' }, plot);
+      d.months.forEach(function (mm, i) { if (cw < 30 && i % 3) return; sv('text', { x: left + cw * i + (cw - gap) / 2, y: 12, class: 'ax', 'text-anchor': 'middle' }, svg, mm); });
+      sv('text', { x: W, y: 12, class: 'ax', 'text-anchor': 'end' }, svg, 'Total');
+      rows.forEach(function (r, ri) {
+        var y = top + rh * ri, mid = y + (rh - gap) / 2 + 4, name = r.name, room = Math.floor((left - 10) / (small ? 6.4 : 7.4));
+        sv('text', { x: 0, y: mid, class: 'lbl' }, svg, name.length > room ? name.slice(0, room - 1) + '…' : name);
+        r.v.forEach(function (v, i) {
+          var b = bin(v), x = left + cw * i;
+          var rc = sv('rect', { x: x, y: y, width: cw - gap, height: rh - gap, rx: 4, fill: tok(Q[b]) }, svg);
+          if (cw >= 44) sv('text', { x: x + (cw - gap) / 2, y: mid, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 500, fill: b >= 3 ? '#fff' : tok('--ink'), 'pointer-events': 'none' }, svg, v >= 1e5 ? fk(v) : f0(v));
+          hov(rc, function () { return { t: r.name + ' · ' + d.full[i], r: [{ v: f0(v), l: unit }] }; }, true);
+        });
+        sv('text', { x: W, y: mid, class: 'lbl', 'text-anchor': 'end' }, svg, r.t >= 1e6 ? fk(r.t) : f0(r.t));
+      });
+    }
+    responsive(draw);
+  };
+
+  /* ---------- 27 tier split by name ---------- */
+  /* one bar per brand, split into the four tiers, with every share written out next to it so no number is ever hidden.
+     d: {title, note, unit, groupLabel, groups: [{name, n, rows: [{name, n, all, v: [paid, campaign, likely, organic]}]}], foot}
+     more than one group (the platforms) gets chips to switch between them. all: true marks the row for all names together */
+  K.tierByName = function (host, d) {
+    var tiers = d.tiers || Object.keys(TC).map(function (k) { return { name: k, color: TC[k] }; }), unit = d.unit || 'posts', cur = 0;
+    var c = card(host, d.title, d.note);
+    if (d.groups.length > 1) pick(el('div', { class: 'row' }, c), d.groupLabel || 'Platform', d.groups.map(function (g) { return g.name; }), d.groups[0].name, function (v) { d.groups.forEach(function (g, i) { if (g.name === v) cur = i; }); draw(); }, PC);
+    var body = el('div', { class: 'tbb' }, c);
+    if (d.foot) el('p', { class: 'fine' }, c, d.foot);
+    function add(a, b) { return a + b; }
+    /* whole percentages that add up to 100 */
+    function shares(v) {
+      var t = v.reduce(add, 0), raw = v.map(function (x) { return x / t * 100; }), fl = raw.map(Math.floor), left = 100 - fl.reduce(add, 0);
+      raw.map(function (x, i) { return [x - fl[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { fl[x[1]]++; });
+      return fl;
+    }
+    function draw() {
+      body.replaceChildren();
+      var g = d.groups[cur], hd = el('div', { class: 'r hd' }, body);
+      el('span', null, hd, g.n || ''); el('span', null, hd);
+      tiers.forEach(function (t) { var s = el('span', { class: 'th' }, hd); el('i', { class: 'sw' }, s).style.background = cv(t.color); s.appendChild(document.createTextNode(t.name)); });
+      g.rows.forEach(function (r) {
+        var sh = shares(r.v), x = el('div', { class: 'r' + (r.all ? ' all' : '') }, body), nm = el('div', { class: 'n' }, x, r.name);
+        el('small', null, nm, f0(r.n != null ? r.n : r.v.reduce(add, 0)) + ' ' + unit);
+        var bar = el('div', { class: 'tbar', role: 'img' }, x);
+        bar.setAttribute('aria-label', r.name + ': ' + tiers.map(function (t, i) { return t.name + ' ' + sh[i] + '%'; }).join(', '));
+        tiers.forEach(function (t, i) {
+          if (!r.v[i]) return;
+          var b = el('i', null, bar); b.style.flex = r.v[i] + ' 1 0'; b.style.background = cv(t.color);
+          hov(b, function () { return { t: r.name + ' · ' + t.name, r: [{ v: sh[i] + '%', l: f0(r.v[i]) + ' ' + unit }] }; }, true);
+        });
+        tiers.forEach(function (t, i) { var s = el('span', { class: 'num' + (i ? '' : ' lead') }, x); el('i', { class: 'sw' }, s).style.background = cv(t.color); s.appendChild(document.createTextNode(sh[i] + '%')); });
+      });
+    }
+    draw();
   };
 })(window.KIT);

@@ -233,6 +233,87 @@ window.REPORT = {
       "."
     ]
   },
+  "monthGrid": {
+    "title": "Eight kinds of baking, month by month",
+    "rowLabel": "Kind of baking",
+    "unit": "posts",
+    "months": ["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],
+    "full": ["December 2025","January 2026","February 2026","March 2026","April 2026","May 2026","June 2026","July 2026","August 2026","September 2026","October 2026","November 2026"],
+    "dims": [
+      {
+        "label": "Platform",
+        "options": ["Instagram","TikTok","YouTube"],
+        "all": true
+      }
+    ],
+    "rows": [
+      {
+        "name": "Bread and sourdough",
+        "v": {
+          "Instagram": [5268,4417,4075,4551,4138,3653,3846,3501,3780,5097,6851,7063],
+          "TikTok": [4449,3285,3349,3273,3307,2863,3089,2559,2646,4285,5293,5033],
+          "YouTube": [1479,1610,1324,1303,1435,1374,1443,1418,1118,1899,2166,2160]
+        }
+      },
+      {
+        "name": "Cakes and decorating",
+        "v": {
+          "Instagram": [4751,4096,3777,3532,3291,3564,2992,2971,3607,4191,4509,4661],
+          "TikTok": [3481,3002,2714,2927,2411,2465,2421,2325,2953,3374,3630,3548],
+          "YouTube": [2005,1456,1317,998,930,1102,1063,593,863,1408,1504,1768]
+        }
+      },
+      {
+        "name": "Cookies and bars",
+        "v": {
+          "Instagram": [3822,3270,2714,2674,3001,2294,2397,2112,2376,3196,3909,4838],
+          "TikTok": [2928,2228,1912,1911,2237,1846,1938,1534,1995,2331,2844,3732],
+          "YouTube": [1025,1004,739,974,703,789,798,727,727,1286,934,1055]
+        }
+      },
+      {
+        "name": "Quick bakes and no-bake",
+        "v": {
+          "Instagram": [2138,2222,1620,1783,1768,1975,1881,1539,1568,2443,3037,3539],
+          "TikTok": [1700,1607,1219,1451,1254,1499,1509,1093,1342,1934,2090,2531],
+          "YouTube": [772,606,662,562,461,488,454,533,526,520,861,1113]
+        }
+      },
+      {
+        "name": "Pies and tarts",
+        "v": {
+          "Instagram": [1963,1603,1692,1643,1158,1259,1103,1024,1318,1560,1870,2121],
+          "TikTok": [1599,1274,1298,1356,975,949,794,826,1007,1216,1526,1710],
+          "YouTube": [525,430,447,615,436,494,401,380,511,334,625,858]
+        }
+      },
+      {
+        "name": "Pastry and laminated dough",
+        "v": {
+          "Instagram": [1481,1311,1053,1366,1130,1124,1018,905,1041,1463,1608,1741],
+          "TikTok": [1119,1037,772,986,820,878,749,693,857,1006,1246,1352],
+          "YouTube": [533,411,316,360,273,248,362,200,366,405,672,698]
+        }
+      },
+      {
+        "name": "Gluten-free and vegan",
+        "v": {
+          "Instagram": [1189,982,850,1061,909,905,861,847,880,1310,1550,1545],
+          "TikTok": [1044,745,619,811,756,675,637,746,676,1086,1196,1311],
+          "YouTube": [410,353,306,363,251,278,228,282,271,324,329,514]
+        }
+      },
+      {
+        "name": "Seasonal and holiday baking",
+        "v": {
+          "Instagram": [1063,1110,806,943,901,825,700,683,811,1012,1318,1509],
+          "TikTok": [818,831,641,742,681,662,512,520,658,788,1054,1078],
+          "YouTube": [296,435,285,384,206,263,287,308,331,227,506,506]
+        }
+      }
+    ],
+    "foot": "The colour compares every square with all the others on the grid. A post can belong to more than one kind."
+  },
   "brandLines": {
     "title": "Four brands, month by month",
     "pickLabel": "Brands",
@@ -287,6 +368,122 @@ window.REPORT = {
         "v": [1145,1086,1071,1099,1043,1085,1049,1081,1150,1341,1813,1787]
       }
     ]
+  },
+  "tierSplit": {
+    "title": "How much of it is paid, brand by brand",
+    "note": "share of each brand's posts in each tier",
+    "unit": "posts",
+    "groups": [
+      {
+        "name": "All platforms",
+        "n": "26,985 brand posts",
+        "rows": [
+          {
+            "name": "All four brands",
+            "all": true,
+            "v": [2587,3922,5726,14750]
+          },
+          {
+            "name": "Crumb",
+            "v": [1105,1478,1885,4882]
+          },
+          {
+            "name": "Hearth",
+            "v": [712,1298,1677,3808]
+          },
+          {
+            "name": "Dolcella",
+            "v": [400,649,1138,3378]
+          },
+          {
+            "name": "Tarrow",
+            "v": [370,497,1026,2682]
+          }
+        ]
+      },
+      {
+        "name": "Instagram",
+        "n": "12,394 brand posts",
+        "rows": [
+          {
+            "name": "All four brands",
+            "all": true,
+            "v": [1203,1764,2631,6796]
+          },
+          {
+            "name": "Crumb",
+            "v": [529,637,862,2144]
+          },
+          {
+            "name": "Hearth",
+            "v": [327,602,754,1849]
+          },
+          {
+            "name": "Dolcella",
+            "v": [179,308,568,1551]
+          },
+          {
+            "name": "Tarrow",
+            "v": [168,217,447,1252]
+          }
+        ]
+      },
+      {
+        "name": "TikTok",
+        "n": "10,271 brand posts",
+        "rows": [
+          {
+            "name": "All four brands",
+            "all": true,
+            "v": [949,1544,2143,5635]
+          },
+          {
+            "name": "Crumb",
+            "v": [394,577,732,1861]
+          },
+          {
+            "name": "Hearth",
+            "v": [268,507,594,1526]
+          },
+          {
+            "name": "Dolcella",
+            "v": [141,266,453,1164]
+          },
+          {
+            "name": "Tarrow",
+            "v": [146,194,364,1084]
+          }
+        ]
+      },
+      {
+        "name": "YouTube",
+        "n": "4,320 brand posts",
+        "rows": [
+          {
+            "name": "All four brands",
+            "all": true,
+            "v": [435,614,952,2319]
+          },
+          {
+            "name": "Crumb",
+            "v": [182,264,291,877]
+          },
+          {
+            "name": "Hearth",
+            "v": [117,189,329,433]
+          },
+          {
+            "name": "Dolcella",
+            "v": [80,75,117,663]
+          },
+          {
+            "name": "Tarrow",
+            "v": [56,86,215,346]
+          }
+        ]
+      }
+    ],
+    "foot": "Paid means the platform's paid partnership label. A post that names two brands is counted once for each."
   },
   "calendar": {
     "title": "Brand posts per day",
