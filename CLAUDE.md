@@ -24,7 +24,7 @@ Side area, not deliverability: don't mix it with other projects.
 |---|---|---|---|
 | 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested six times on made-up briefs (last on 2026-12-10). Stable for now. Boris's review comes later, so it may still change |
 | 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10. Stage 2 (the design: a visual for each data point, on sample data) built 2026-12-14. Both stages run twice by fresh sessions on made-up plans on 2026-12-14. The fixes from the second run are not run by a fresh session yet. The section catalogue is marked (2026-12-14) and a made-up page with every kind of section is in `examples/report-page/` |
-| 3 | /report-workbook | The empty workbook, one tab per section | not built |
+| 3 | /report-workbook | The empty workbook, one tab per section | built 2026-12-14, in the shape of the final sports league workbook. Run twice by fresh sessions on made-up plans and pages on 2026-12-14. Upload to Drive as a Google Sheet tested once. The fixes from those runs are not run by a fresh session yet |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
 | 5 | /report-page | The page refilled from the workbook | not built |
 | 6 | /report-methodology | The methodology doc and the short version on the page | not built |
@@ -69,6 +69,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-10 | The plan is shown as a PDF in the look of the past report briefs. The plan's text stays the source; a script makes the PDF from it | Dona: it should look like the example briefs. A second copy edited by hand would drift |
 | 2026-12-10 | The page is built in two stages: a script makes the bare structured page from the plan, then the design stage works on that page. Pages are shown as a link, never as a file to download | Dona: structure first, pretty second. Keeping it out of /report-plan leaves that skill as it is |
 | 2026-12-14 | Every report uses the same fonts, colours and card design, for now. Which sections and visuals appear follows the data | Dona. It may change later |
+| 2026-12-14 | The workbook follows the final sports league workbook: Fill status, Summary, one tab per section, About | Dona: that workbook went through about 20 versions |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.

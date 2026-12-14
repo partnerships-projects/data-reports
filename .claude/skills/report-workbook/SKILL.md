@@ -17,14 +17,14 @@ The plan says how each number is defined. The workbook holds the numbers. This s
 
 ## Steps
 
-1. **Check it applies.** The plan's "Steps that apply" row skips the workbook: say so and stop. The client has not approved the page yet: say so and ask whether to go on.
+1. **Check it applies.** The plan's "Steps that apply" row skips the workbook: say so and stop. The client has not approved the page yet: say so and ask whether to go on. A Basics row of the plan that the approved page has settled (the window, the platforms, the brand list) still reads as open: the plan is brought in line first, because the script copies those rows to the first tab.
 2. **Read the plan and the page.** From the plan: the sections, the data points with their definitions, the window, the platforms, and every list it names (brands, events, markets). From the page: which block shows each data point (`data-points`), and in `data.js` every number that block needs, in every state of its switches.
 3. **Write the layout.** Fill in `templates/workbook-layout.md` as `workbook.md` in the scratch folder. One tab per section of the plan that has numbers, in the plan's order, each with a short plain name; the Key findings section's tab is called Summary. One table per data point; data points that share their rows share a table.
 4. **Shape each table from what the page shows.** One row per thing (a month, a platform, a brand, a size), one column per measure. Two things: one as rows, the other as columns. Three or more, or several switches on one block: one long table with a row per combination. A share comes with the count behind it and with its base, the number it is measured on, in a column of its own. A ranking gets numbered empty rows, as many as the page shows.
-5. **Labels, never numbers.** A label that is known goes in: the months of the window, platforms, tiers, sizes, the brands the client named. A label that is not known yet goes in square brackets, such as `[brand 1]`. No number from the page goes in: the page's numbers are made up.
-6. **What is not on the page still gets a table.** A data point the plan keeps for the workbook only, and counts the page turns into shares: same tab, with the note "Not on the page".
+5. **Labels, never numbers.** A label that is known goes in: the months of the window, platforms, tiers, sizes, the brands the client named. A label that is not known yet goes in square brackets, such as `[brand 1]`. Known means the plan names it, or it is a fixed part of the block (tiers, sizes, sentiments). A label that only the page shows is sample data. No number from the page goes in: the page's numbers are made up.
+6. **Which numbers get a cell.** Every number the page reads from `data.js`. A number the page works out from those (a sum, a gap, a % against the average) gets none. A share gets one table with its count and its base; columns the page doesn't show are named in the note "Not on the page: [columns]". A data point the plan keeps for the workbook only gets a table on the same tab, with the note "Not on the page".
 7. **Make the workbook.** `python3 [path to data-reports]/.claude/skills/report-workbook/scripts/layout_to_workbook.py [plan.md] [scratch folder]/workbook.md "[scratch folder]/[Client name] workbook.xlsx" [scratch folder]/preview/index.html`. The script adds the first tab, "Fill status", the list of tabs on Summary and the last tab, "About", which holds the plan's definitions. It copies each data point's definition from the plan, colours the cells to fill and gives each table a name. It stops when the layout names a section, data point or list that doesn't exist: fix the layout, or the plan's tables when the plan is wrong.
-8. **Check it.** The script prints the data points without a table: none, or each one is named with its reason. Every block of the page has its numbers in a table, in every state of its switches. Open the preview and look at each tab once. The session can't open a browser: say so.
+8. **Check it.** The script prints the data points without a table: none, or each one is named with its reason. Every block of the page has the numbers it reads from `data.js` in a table, in every state of its switches. Open the preview and look at each tab once. The session can't open a browser: say so.
 9. **Show it once.** Publish the preview as a private link. In the chat: the link, one table (tab, tables, data points), the script's counts, anything left out with the reason, and the ask for the OK.
 
 ## After the OK
@@ -39,7 +39,7 @@ The plan says how each number is defined. The workbook holds the numbers. This s
 ## Done when
 
 - Every data point of the plan has a table, or is named with the reason it has none.
-- Every number the page shows has a cell.
+- Every number the page reads from `data.js` has a cell.
 - The person making the report opened the preview and gave the OK.
 - Nothing was written to a repo or to Drive before the OK.
 

@@ -9,6 +9,7 @@ With preview.html it also writes a read-only web page of the workbook, for showi
 Prints the counts and what is missing. Exits 1 when the layout names a section, data point or list that doesn't exist.
 """
 import html
+import os
 import re
 import sys
 from itertools import product
@@ -42,7 +43,8 @@ def source_kind(text):
     """Where a number comes from, in a word or two. Table names stay in the plan: the workbook may be shared."""
     t, out = text.lower(), []
     if t.startswith("calculated"):
-        ids = re.findall(r"D\d+", text)
+        m = re.match(r"calculated\s+from\s+((?:D\d+)(?:\s*(?:,|and)\s*D\d+)*)", text, flags=re.I)
+        ids = re.findall(r"D\d+", m.group(1)) if m else []
         return "Calculated" + (" from " + ", ".join(dict.fromkeys(ids)) if ids else "")
     if "clickhouse" in t:
         out.append("ClickHouse")
@@ -178,7 +180,7 @@ def build(plan_path, layout_path, out_path):
     thin = Side(style="thin", color="DDE3EA")
     box = Border(left=thin, right=thin, top=thin, bottom=thin)
     fill = lambda c: PatternFill("solid", start_color=c, end_color=c)
-    index, used, to_fill = [], set(), 0
+    index, used, to_fill, to_name = [], set(), 0, 0
 
     for t, tabname in zip(tabs, names):
         ws = wb.create_sheet(tabname)
@@ -213,9 +215,12 @@ def build(plan_path, layout_path, out_path):
                     c.border = box
                     if v:
                         widest[j] = max(widest.get(j, 0), min(len(v), 40))
-                    if not v or re.match(r"^\[.*\]$", v):   # empty, or a label that is not known yet, such as [brand 1]
+                    if not v:
                         c.fill = fill(YELLOW)
                         to_fill += 1
+                    elif re.match(r"^\[.*\]$", v):   # a label that is not known yet, such as [brand 1]
+                        c.fill = fill(YELLOW)
+                        to_name += 1
                 row += 1
             last = max(row - 1, top)
             key = "T_" + ("_".join(tb["ids"]) if tb["ids"] else t["sid"] + "_" + re.sub(r"[^A-Za-z0-9]+", "_", tb["name"]).strip("_"))
@@ -312,12 +317,13 @@ def build(plan_path, layout_path, out_path):
     small_table(st, r + 2, ["Topic", "Date", "What is open"], [[None, None, None]] * 6)
     for col, w in zip("ABCDEFGHIJ", (14, 30, 40, 22, 44, 14, 16, 12, 12, 50)):
         st.column_dimensions[col].width = w
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     wb.save(out_path)
 
     have = {d for i in index for d in i[0].split()}
     missing = [d for d in points if d not in have]
     no_tab = [s for s in sections if s not in {t["sid"] for t in tabs}]
-    print(f"tabs {len(tabs) + 2} (Fill status, {len(tabs)} from the layout, About) · tables {len(index)} · cells to fill {to_fill}")
+    print(f"tabs {len(tabs) + 2} (Fill status, {len(tabs)} from the layout, About) · tables {len(index)} · cells to fill {to_fill} · labels not known yet {to_name}")
     print(f"definitions copied to the About tab: {len(terms)}" + ("" if any(t["name"].lower() == "summary" for t in tabs) else " · no tab is called Summary"))
     print(f"data points in the plan {len(points)} · with a table {len(points) - len(missing)} · without one: {', '.join(missing) or 'none'}")
     print(f"tables with no data point: {', '.join(i[2] for i in index if not i[0]) or 'none'}")
@@ -385,6 +391,7 @@ def preview(xlsx_path, out, note=""):
       window.scrollTo(0, 0);
     }}); }});
     </script></body></html>"""
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, "w", encoding="utf-8").write(page)
     print("wrote " + out)
 
