@@ -617,7 +617,7 @@ window.KIT = (function () {
   return K;
 })();
 
-/* kinds 13 to 27 */
+/* kinds 13 to 29 */
 (function (K) {
   'use strict';
   var u = K.u, el = u.el, sv = u.sv, tok = u.tok, cv = u.cv, f0 = u.f0, fk = u.fk, pc = u.pc, ticks = u.ticks, rng = u.rng, colPath = u.colPath, rich = u.rich,
@@ -1129,5 +1129,96 @@ window.KIT = (function () {
       });
     }
     draw();
+  };
+
+  /* ---------- 28 two groups over time ---------- */
+  /* two groups month by month: one line each with the gap between them shaded, next to three plain facts about the gap.
+     For months as rows; kind 13 is for rows that are sizes, platforms or other groups.
+     d: {title, rows: [months], full, unit, switchLabel, shareText, groups: [{name, as, color}, {name, as, color}], measures: [{id, label, title, a: [], b: []}]}.
+     as: the group's name as written inside a sentence ("client brands"); without it the name is used as it is.
+     shareText: the words under the first fact; without it "of these [unit] are for [first group]".
+     a and b are counts per month for the first and the second group. More than one measure: a switch (tiers, platforms).
+     When both lines are far from zero the axis starts just under the lowest point */
+  K.groupTrend = function (host, d) {
+    var c = card(host, d.title), h3 = el('h3', null, c), row = el('div', { class: 'row' }, c), cur = d.measures[0].id, A = d.groups[0], B = d.groups[1], unit = d.unit || 'posts', an = A.as || A.name, bn = B.as || B.name;
+    legend(row, d.groups, true).style.margin = '0';
+    if (d.measures.length > 1) seg(el('div', { class: 'seg' }, ctl(row, d.switchLabel || 'Show')), d.measures, cur, function (v) { cur = v; draw(); });
+    var g = el('div', { class: 'gt' }, c), plot = el('div', { class: 'plot' }, g), bx = el('div', { class: 'boxes' }, g), tv = el('div', null, c), n = d.rows.length;
+    function add(x, y) { return x + y; }
+    function full(i) { return d.full ? d.full[i] : d.rows[i]; }
+    function draw() {
+      var M = d.measures.filter(function (x) { return x.id === cur; })[0], a = M.a, b = M.b;
+      h3.textContent = M.title || ''; h3.style.display = M.title ? '' : 'none';
+      var ta = a.reduce(add, 0), tb = b.reduce(add, 0), share = Math.round(ta / (ta + tb) * 100), ahead = a.filter(function (v, i) { return v > b[i]; }).length;
+      var gaps = a.map(function (v, i) { return Math.abs(v - b[i]); }), lo = gaps.indexOf(Math.min.apply(null, gaps)), hi = gaps.indexOf(Math.max.apply(null, gaps));
+      bx.replaceChildren();
+      var b1 = el('div', { class: 'box' }, bx); el('b', null, b1, share + '%'); el('span', null, b1, d.shareText || 'of these ' + unit + ' are for ' + an);
+      var sb = el('div', { class: 'tbar', role: 'img', 'aria-label': A.name + ' ' + share + '%, ' + B.name + ' ' + (100 - share) + '%' }, b1); sb.style.cssText = 'height:10px;margin-top:9px';
+      [[ta, A], [tb, B]].forEach(function (x) { var s = el('i', null, sb); s.style.flex = x[0] + ' 1 0'; s.style.background = cv(x[1].color); });
+      var b2 = el('div', { class: 'box' }, bx); el('b', null, b2, ahead + ' of ' + n); el('span', null, b2, 'months with ' + an + ' ahead');
+      var ms = el('div', { class: 'gt-months', role: 'img', 'aria-label': 'One square per month, in the colour of the group that was ahead' }, b2);
+      a.forEach(function (v, i) { var s = el('i', null, ms); s.style.background = cv(v > b[i] ? A.color : v < b[i] ? B.color : '--mute'); hov(s, function () { return { t: full(i), r: [{ c: v >= b[i] ? A.color : B.color, v: (v >= b[i] ? A.name : B.name) + ' ahead', l: 'by ' + f0(gaps[i]) }] }; }, true); });
+      var b3 = el('div', { class: 'box' }, bx); el('b', null, b3, full(lo)); el('span', null, b3, 'the closest month, ' + f0(gaps[lo]) + ' apart. The widest: ' + full(hi) + ', ' + f0(gaps[hi]) + ' apart');
+      tv.replaceChildren();
+      tableView(tv, ['Month', A.name, B.name, 'Gap'], d.rows.map(function (s, i) { var gp = a[i] - b[i]; return [full(i), f0(a[i]), f0(b[i]), (gp > 0 ? '+' : gp < 0 ? '−' : '') + f0(Math.abs(gp))]; }));
+      plot.replaceChildren();
+      var W = plot.clientWidth, small = W < 460, H = 300, m = { t: 14, r: small ? 14 : 132, b: 28, l: 44 };
+      var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': unit + ' per month for ' + an + ' and ' + bn + ', the gap between them shaded' }, plot);
+      var all = a.concat(b), mx = Math.max.apply(null, all), mn = Math.min.apply(null, all), tk = ticks(mx), step = tk[1] - tk[0], top = tk[tk.length - 1];
+      var bot = 0;
+      /* both lines far from zero: the axis starts just under the lowest point, on its own finer steps */
+      if (mn > mx * 0.45) {
+        var rng = mx - mn, p10 = Math.pow(10, Math.floor(Math.log(rng / 4) / Math.LN10)), fr = rng / 4 / p10;
+        step = (fr <= 1 ? 1 : fr <= 2 ? 2 : fr <= 5 ? 5 : 10) * p10;
+        bot = Math.max(0, Math.floor((mn - rng * 0.08) / step) * step); top = Math.ceil(mx / step) * step;
+      }
+      var x0 = m.l, x1 = W - m.r, x = function (i) { return x0 + (x1 - x0) * i / (n - 1); }, y = function (v) { return m.t + (H - m.t - m.b) * (1 - (v - bot) / (top - bot)); };
+      for (var t = bot; t <= top + 1e-9; t += step) { sv('line', { x1: x0, x2: x1, y1: y(t), y2: y(t), class: 'grid' }, svg); sv('text', { x: x0 - 8, y: y(t) + 4, class: 'ax', 'text-anchor': 'end' }, svg, fk(t)); }
+      sv('path', { d: 'M' + a.map(function (v, i) { return x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join('L') + 'L' + b.map(function (v, i) { return x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).reverse().join('L') + 'Z', fill: '#DCE7F5', opacity: 0.7 }, svg);
+      [[b, B], [a, A]].forEach(function (s) {
+        sv('polyline', { points: s[0].map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' '), fill: 'none', stroke: tok(s[1].color), 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+        s[0].forEach(function (v, i) { sv('circle', { cx: x(i), cy: y(v), r: 3.5, fill: tok(s[1].color), stroke: '#fff', 'stroke-width': 1.5 }, svg); });
+      });
+      d.rows.forEach(function (s, i) { if (small && i % 3 && i !== n - 1) return; sv('text', { x: x(i), y: H - 8, class: 'ax', 'text-anchor': i === 0 ? 'start' : i === n - 1 && small ? 'end' : 'middle' }, svg, s); });
+      if (!small) {
+        var ya = y(a[n - 1]), yb = y(b[n - 1]);
+        if (Math.abs(ya - yb) < 30) { var mid = (ya + yb) / 2, up = ya <= yb; ya = mid + (up ? -15 : 15); yb = mid + (up ? 15 : -15); }
+        [[A, a, ya], [B, b, yb]].forEach(function (s) { sv('text', { x: x1 + 12, y: s[2] - 1, class: 'lbl' }, svg, f0(s[1][n - 1])); sv('text', { x: x1 + 12, y: s[2] + 13, class: 'lbl2' }, svg, s[0].name); });
+      }
+      d.rows.forEach(function (s, i) {
+        var w = (x1 - x0) / (n - 1), gp = a[i] - b[i];
+        hov(sv('rect', { x: x(i) - w / 2, y: m.t, width: w, height: H - m.t - m.b, class: 'hit' }, svg), function () {
+          return { t: full(i), r: [{ c: A.color, v: f0(a[i]), l: A.name }, { c: B.color, v: f0(b[i]), l: B.name }, { v: (gp > 0 ? '+' : gp < 0 ? '−' : '') + f0(Math.abs(gp)), l: 'gap' }] };
+        }, true);
+      });
+    }
+    responsive(draw);
+  };
+
+  /* ---------- 29 where the audience lives, per platform ---------- */
+  /* 100 squares per platform, coloured by country, the biggest share as a headline and the list next to the squares.
+     Works for any shares of one whole: countries, age groups, languages. For measures about different things, kind 15 dotRows.
+     d: {title, n, h3, groups: [{name, n, lead, of, items: [{name, v}]}], foot}. Two or three groups. The items are shares in percent,
+     largest first; what is left to 100 is drawn as "Other". lead: the words after the big share. of: the words in the hover */
+  K.whereSquares = function (host, d) {
+    var c = card(host, d.title, d.n), RAMP = ['#12305C', '#1F56A8', '#3483E1', '#7DB3F0', '#BCD6F6'], REST = '#E6EBF1';
+    if (d.h3) el('h3', null, c, d.h3);
+    var g = el('div', { class: 'wsq' + (d.groups.length > 2 ? ' n3' : '') }, c);
+    d.groups.forEach(function (gr) {
+      var items = gr.items.slice(), sum = items.reduce(function (a, i) { return a + i.v; }, 0);
+      if (sum < 99.5) items.push({ name: 'Other', v: Math.round((100 - sum) * 10) / 10, rest: true });
+      var fl = items.map(function (i) { return Math.floor(i.v); }), left = 100 - fl.reduce(function (a, b) { return a + b; }, 0);
+      items.map(function (it, i) { return [it.v - fl[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, Math.max(0, left)).forEach(function (x) { fl[x[1]]++; });
+      var col = function (i) { return items[i].rest ? REST : RAMP[Math.min(i, RAMP.length - 1)]; };
+      var b = el('div', { class: 'wsq-g' }, g), h = subH(b, gr.name, gr.n);
+      if (PC[gr.name]) { var dot = el('i', { class: 'sw dot' }); dot.style.cssText = 'background:' + cv(PC[gr.name]) + ';align-self:center'; h.insertBefore(dot, h.firstChild); }
+      var in2 = el('div', { class: 'wsq-in' }, b), w = el('div', { class: 'waffle', role: 'img' }, in2);
+      w.setAttribute('aria-label', '100 squares: ' + items.map(function (it) { return it.name + ' ' + pc(it.v); }).join(', '));
+      items.forEach(function (it, i) { for (var k = 0; k < fl[i]; k++) { var s = el('i', null, w); s.style.background = col(i); hov(s, function () { return { t: it.name, r: [{ v: pc(it.v), l: gr.of || 'of followers' }] }; }, true); } });
+      var r = el('div', { class: 'wsq-l' }, in2), bs = el('div', { class: 'bigshare' }, r); el('b', null, bs, pc(items[0].v)); el('span', null, bs, gr.lead || items[0].name);
+      var kv = el('div', { class: 'kv' }, r);
+      items.slice(1).forEach(function (it, i) { var x = el('div', null, kv), l = el('span', null, x); el('i', { class: 'sw' }, l).style.cssText = 'background:' + col(i + 1) + ';margin-right:8px'; l.appendChild(document.createTextNode(it.name)); el('b', null, x, pc(it.v)); });
+    });
+    if (d.foot) el('p', { class: 'fine' }, c, d.foot);
   };
 })(window.KIT);

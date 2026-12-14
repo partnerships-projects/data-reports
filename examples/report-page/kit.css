@@ -205,7 +205,7 @@ tr:last-child td{border-bottom:0}
 .kv{display:flex;flex-direction:column;gap:9px}
 .kv div{display:flex;justify-content:space-between;gap:10px;color:var(--ink-2)}
 .kv b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.gender{display:flex;gap:34px;align-items:center;padding-top:14px}
+.gender{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;padding-top:14px}
 .gender div{display:flex;align-items:center;gap:12px}
 .gender svg{width:34px;height:46px}
 .gender b{font:700 24px/1 var(--head);display:block}
@@ -373,12 +373,29 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
 .tbb .num{text-align:right;font:500 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .tbb .num .sw{display:none}
 .tbb .num.lead{font-weight:700;color:var(--ink)}
+/* 28 two groups over time */
+.gt{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:24px;align-items:center}
+.gt .box span{display:block}
+.gt-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:9px}
+.gt-months i{height:10px;border-radius:3px}
+/* 29 where the audience lives, per platform */
+.wsq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px 40px}
+.wsq-in{display:flex;gap:22px;align-items:flex-start}
+.wsq .waffle{grid-template-columns:repeat(10,15px);gap:3px;margin:0;flex:none}
+.wsq .waffle i{width:15px;height:15px}
+.wsq-l{flex:1;min-width:0}
+.wsq-l .kv span{display:inline-flex;align-items:center}
+.wsq .bigshare{flex-wrap:wrap;gap:2px 8px}
+.wsq.n3{gap:26px 30px}
+.wsq.n3 .waffle{grid-template-columns:repeat(10,11px);gap:2px}
+.wsq.n3 .waffle i{width:11px;height:11px;border-radius:2px}
+.wsq.n3 .wsq-in{gap:16px}
 @media (max-width:860px){
   .tiles,.tiles.t3{grid-template-columns:1fr 1fr}
   .prof{grid-template-columns:1fr 1fr}
   .cols3{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mapg,.wl,.verdict,.evtop,.fit,.ga,.two{grid-template-columns:minmax(0,1fr)}
+  .mapg,.wl,.verdict,.evtop,.fit,.ga,.two,.gt{grid-template-columns:minmax(0,1fr)}
   .finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .finds .bulb{display:none}
   .find{border-left:0;border-top:1px solid var(--line-soft)}
@@ -401,6 +418,10 @@ mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-
   .stat b{font-size:36px}
   .demo{font-size:12px}
   .multi .barc{display:none}
+  .wsq,.wsq.n3{grid-template-columns:minmax(0,1fr)}
+  .wsq .waffle,.wsq.n3 .waffle{grid-template-columns:repeat(10,11px);gap:2px}
+  .wsq .waffle i,.wsq.n3 .waffle i{width:11px;height:11px;border-radius:2px}
+  .wsq-in,.wsq.n3 .wsq-in{gap:14px}
   .tbb{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px}
   .tbb .hd span:not(.th){display:none}
   .tbb .hd .th{justify-content:flex-start;font-size:12px}

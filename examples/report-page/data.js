@@ -601,6 +601,48 @@ window.REPORT = {
       }
     ]
   },
+  "groupTrend": {
+    "title": "Pies and tarts next to pastry, month by month",
+    "rows": ["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],
+    "full": ["December 2025","January 2026","February 2026","March 2026","April 2026","May 2026","June 2026","July 2026","August 2026","September 2026","October 2026","November 2026"],
+    "unit": "posts",
+    "switchLabel": "Platform",
+    "shareText": "of these posts are about pies and tarts",
+    "groups": [
+      {"name":"Pies and tarts","as":"pies and tarts","color":"--b3"},
+      {"name":"Pastry","as":"pastry","color":"--b2"}
+    ],
+    "measures": [
+      {
+        "id": "all",
+        "label": "All",
+        "title": "Pies and tarts had more posts than pastry in every month",
+        "a": [4087,3307,3437,3614,2569,2702,2298,2230,2836,3110,4021,4689],
+        "b": [3133,2759,2141,2712,2223,2250,2129,1798,2264,2874,3526,3791]
+      },
+      {
+        "id": "instagram",
+        "label": "Instagram",
+        "title": "Pies and tarts had more posts than pastry in every month on Instagram",
+        "a": [1963,1603,1692,1643,1158,1259,1103,1024,1318,1560,1870,2121],
+        "b": [1481,1311,1053,1366,1130,1124,1018,905,1041,1463,1608,1741]
+      },
+      {
+        "id": "tiktok",
+        "label": "TikTok",
+        "title": "Pies and tarts had more posts than pastry in every month on TikTok",
+        "a": [1599,1274,1298,1356,975,949,794,826,1007,1216,1526,1710],
+        "b": [1119,1037,772,986,820,878,749,693,857,1006,1246,1352]
+      },
+      {
+        "id": "youtube",
+        "label": "YouTube",
+        "title": "Pies and tarts had more posts than pastry in 9 of the 12 months on YouTube",
+        "a": [525,430,447,615,436,494,401,380,511,334,625,858],
+        "b": [533,411,316,360,273,248,362,200,366,405,672,698]
+      }
+    ]
+  },
   "quotes": {
     "title": "In their own words",
     "lede": "Captions picked by hand from the most-liked posts of each kind.",
@@ -687,6 +729,49 @@ window.REPORT = {
     ],
     "max": 80,
     "rows": [["Women",74,66,55],["Aged 18 to 24",22,41,18],["Aged 25 to 34",38,31,33],["Live in the United States",63,58,61],["Live in Canada",9,8,7]]
+  },
+  "whereByPlatform": {
+    "title": "Where the audience lives, by platform",
+    "h3": "About six in ten followers live in the United States, on every platform",
+    "groups": [
+      {
+        "name": "Instagram",
+        "n": "followers of the 400 largest creators",
+        "lead": "live in the United States",
+        "items": [
+          {"name":"United States","v":63},
+          {"name":"Canada","v":9},
+          {"name":"United Kingdom","v":7.4},
+          {"name":"Australia","v":3.6},
+          {"name":"Germany","v":1.8}
+        ]
+      },
+      {
+        "name": "TikTok",
+        "n": "followers of the 400 largest creators",
+        "lead": "live in the United States",
+        "items": [
+          {"name":"United States","v":58},
+          {"name":"Canada","v":8},
+          {"name":"United Kingdom","v":6.8},
+          {"name":"Australia","v":3.5},
+          {"name":"Germany","v":2.6}
+        ]
+      },
+      {
+        "name": "YouTube",
+        "n": "followers of the 200 largest creators",
+        "lead": "live in the United States",
+        "items": [
+          {"name":"United States","v":61},
+          {"name":"Canada","v":7},
+          {"name":"United Kingdom","v":6.1},
+          {"name":"Australia","v":2.9},
+          {"name":"Germany","v":2.2}
+        ]
+      }
+    ],
+    "foot": "Each square is 1% of the followers. Audience means followers."
   },
   "creatorList": {
     "title": "Creators to know",

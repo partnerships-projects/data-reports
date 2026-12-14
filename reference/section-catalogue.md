@@ -20,7 +20,7 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 
 ## The kinds
 
-"From" says where the visual comes from: a past report, or the new versions of 2026-12-14.
+"From" says where the visual comes from: a past report, the new versions of 2026-12-14, or the test pages of the same day.
 
 | # | Kind of section | Kind of data | Use this visual | Not this | From |
 |---|---|---|---|---|---|
@@ -37,10 +37,10 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 10 | Tier rules | Share | A bar split into the four tiers, then the checks in the order they run, each with its count and what moves on | A card per tier | New |
 | 11 | How a brand is matched | Share | One example post with the matched parts marked, next to a bar per signal. Hashtags folded to the top few. What is never counted is listed | The full list of accounts and hashtags | New |
 | 12 | Sentiment | Share | One stacked bar per platform; a table with a bar that leans positive or negative. Says what was scored: posts or comments | | Sports league report |
-| 13 | Group against group | Comparison | Two dots per row with the gap drawn between them, a switch for the measure | Tiles and stacked bars per group | New |
+| 13 | Group against group | Comparison | Two dots per row with the gap drawn between them, a switch for the measure. The rows are sizes, platforms or other groups. Months as rows: kind 28 | Tiles and stacked bars per group | New |
 | 14 | Quote examples | Words | Two columns of quotes | | Sports league report |
 | 15 | Audience profile | Share | Headline shares, an age pyramid, a grid of squares for where the audience lives, bar lists | | Sports league report |
-| 15 | Audience measures by platform | Comparison | Dots on one scale: one row per measure, one dot per platform | A table of numbers | New |
+| 15 | Audience measures by platform | Comparison | Dots on one scale: one row per measure, one dot per platform. For measures about different things (women, an age group). Shares of one whole, such as countries: kind 29 | A table of numbers | New |
 | 16 | Creator list | List | Creator cards with size, platform, followers, an engagement bar and a small trend. Search and size chips. A switch to a table with bars in the cells | A plain table | New |
 | 17 | Map | Map | A shaded map with a picker and a switch, next to bar lists | A map in a report where location isn't asked | Sports league report |
 | 18 | Local area deep dive | Map | A bubble map with distance rings, a city table | | Sports league report |
@@ -54,3 +54,5 @@ Marked by Dona on 2026-12-14, from four past pages and one round of new versions
 | 25 | Method and files | Words | A method card in plain words; a preview of the file columns | | Tournament brand mentions job |
 | 26 | Many names by month | Trend, comparison | A grid: one row per brand, kind or topic, one square per month, darker for more, the total at the end of the row. Chips and switches above it | A line chart with more than four lines | Test of 2026-12-14 |
 | 27 | Tier split by name | Share, comparison | One bar per brand split into the four tiers, with all four shares written next to it and the paid share in bold. Chips for the platform | Shares written inside the bar, where the small ones don't fit | Test of 2026-12-14 |
+| 28 | Two groups over time | Trend, comparison | One line per group with the gap between them shaded, names at the line ends. Next to it three facts: the first group's share, the months each group was ahead as twelve squares, the closest and the widest month. A switch for the tier or platform | Two dots per month, which leaves half the card empty | Dona's note of 2026-12-14 |
+| 29 | Where the audience lives, per platform | Share | 100 squares per platform, coloured by country, the biggest share as a headline and the list next to the squares. Two or three platforms. Fits any shares of one whole | Dots on one scale, where one country sits far to the right and the rest in a heap | Dona's note of 2026-12-14 |
