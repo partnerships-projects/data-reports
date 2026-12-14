@@ -1,6 +1,6 @@
 ---
 name: report-page
-description: Builds a report's page from its plan. Stage 1 makes the bare structured page, with every section and data point as a placeholder. Stage 2, the design, is not built yet. Use after the report plan has its OK.
+description: Builds a report's page from its plan. Stage 1 makes the bare structured page, with every section and data point as a placeholder. Stage 2 designs it on sample data: a visual for each data point, picked from the section catalogue. Use after the report plan has its OK.
 ---
 
 # Report page
@@ -9,8 +9,8 @@ description: Builds a report's page from its plan. Stage 1 makes the bare struct
 |---|---|
 | Run | /report-page |
 | When | After the plan has its OK. Again when the plan's sections or data points change |
-| Reads | The report's `plan.md` |
-| Writes | Nothing in a repo or on Vercel until the OK; the page shown for review is a private link. Then `index.html` in the report's own repo and on the report's Vercel project. Never in data-reports |
+| Reads | The report's `plan.md`. Stage 2 also reads `reference/section-catalogue.md` and `examples/report-page/` in data-reports |
+| Writes | Nothing in a repo or on Vercel until the OK; the page shown for review is a private link. Then `index.html` in the report's own repo and on the report's Vercel project; after stage 2 also `kit.css`, `kit.js` and `data.js`. Never in data-reports |
 | Touches live systems | yes: Vercel, only after the OK |
 
 ## Stage 1: structure
@@ -30,13 +30,31 @@ description: Builds a report's page from its plan. Stage 1 makes the bare struct
 
 ## Stage 2: design
 
-Not built yet. It works on the stage 1 page: a visual for each data point, what is interactive, and the look.
+Works on the stage 1 page. Also reads `reference/section-catalogue.md` and the example page in `examples/report-page/`, both in data-reports.
+
+1. **Start from stage 1.** No bare page with its OK, or the plan changed since: run stage 1 first.
+2. **Pick a kind for every data point.** Use the plan's "Kind of data" column and the catalogue's rules. Data points that one kind shows together share a block. Key findings and "About this report" have their own kinds.
+3. **Nothing fits, or the topic calls for something different.** Propose a new visual in the same look and say why. It is marked "new" in the chat message.
+4. **Build the page.** Copy `kit.css` and `kit.js` from the example page unchanged, and `us-states.js` only for a US map. Write `index.html`: the header, then the plan's sections in the plan's order with the plan's titles and questions, one block per pick. Every block names its kind, its entry in `data.js` and the plan's data points it shows (`data-points="D3 D4"`). Write `data.js` in the shape the example uses for each kind.
+5. **Fill it with placeholder data.** Made-up numbers that fit the topic, never real ones and never a number from the brief. Creators are `@example.name`. Brands the client named keep their names. The tag at the top says "Sample data: every number on this page is made up". Findings and written analysis are sample sentences.
+6. **Keep the look.** No change to fonts, colours or card design. What can change per report: the handwritten label, an icon, which map. A client's own branding only when the person says so, and only through the settings at the top of `kit.css`.
+7. **Check it.** Every data point of the plan is on the page and no block is without one; name any exception. Open the page at desktop and phone width: no errors, nothing off the side, no empty block, and look at each section once. The session can't open a browser: say so.
+8. **Show it once.** Publish the page as a private link. In the chat: the link, one table (section, kinds used, what is interactive), anything new or left out with the reason, and the ask for the OK. "Use another visual for X": offer the other kinds that fit that kind of data, change it, show it again.
+
+### After the OK of stage 2
+
+- Save `index.html`, `kit.css`, `kit.js` and `data.js` in the report's repo, in place of the bare page.
+- Put the page on the report's Vercel project behind a password. No way to set one: say so and stop.
+- The person sends the link to the client. The skill doesn't.
+- The client asks for another section or data point: the plan changes first, then stage 1, then this stage for what changed. Only a visual: change the page.
+- A new kind the person wants kept: show its catalogue row and its code for the example page, and add both to data-reports after their OK.
 
 ## Done when
 
 - Every section and data point of the plan is on the page, in the plan's order.
 - The person making the report opened the page and gave the OK.
 - Nothing was written to a repo or to Vercel before the OK.
+- After stage 2: every data point of the plan is on the designed page, and the person gave the OK for it.
 
 ## Rules
 
@@ -45,3 +63,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-10: The bare page is made from the plan by a script, so it always matches the plan. Structure first, design second.
 - 2026-12-10: The page is shown as a link that opens from the chat, never as a file to download.
 - 2026-12-10: The bare page is for us and never goes to the client; the client sees the designed page. It shows no sources: table names stay in the plan.
+- 2026-12-14: Every report uses the same fonts, colours and card design, for now. Which sections and visuals appear follows the data.
