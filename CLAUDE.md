@@ -23,7 +23,7 @@ Side area, not deliverability: don't mix it with other projects.
 | # | Skill | Output | Status |
 |---|---|---|---|
 | 1 | /report-plan | The plan: asks, sections, kind of data, feasibility, open questions. Shown as a PDF | built 2026-12-09, tested six times on made-up briefs (last on 2026-12-10). Stable for now. Boris's review comes later, so it may still change |
-| 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10, not run by a fresh session yet. Stage 2 (the design) not built: Dona marks which kinds of section to keep |
+| 2 | /report-page | The page on placeholder data, for the client to approve | Stage 1 (the bare structured page, made from the plan by a script) built 2026-12-10, not run by a fresh session yet. Stage 2 (the design) not built. The section catalogue is marked (2026-12-14) and the new section versions are in `examples/section-versions/` |
 | 3 | /report-workbook | The empty workbook, one tab per section | not built |
 | 4 | /report-data | The workbook filled with checked numbers | not built |
 | 5 | /report-page | The page refilled from the workbook | not built |
@@ -39,7 +39,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 |---|---|
 | Skills | `.claude/skills/[skill]/SKILL.md`. Type / to see them |
 | Templates | `templates/` |
-| Reference lists (intake questions, data limits, standard definitions; the section catalogue to come) | `reference/` |
+| Reference lists (intake questions, data limits, standard definitions, section catalogue) | `reference/` |
 | Made-up examples | `examples/` |
 | A report's plan, scripts and page code | Its own private repo. Data files stay out of git |
 | A report's plan as a PDF | Made from `plan.md` by `.claude/skills/report-plan/scripts/plan_to_pdf.js`, kept in the report's Drive folder. Never edited by hand |

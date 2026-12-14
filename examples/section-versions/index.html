@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New section versions</title>
+<meta name="claude:search" content="A review page with new versions of eleven kinds of report section, drawn on made-up home baking data. Each numbered card shows one interactive chart or layout to mark as keep or change. Light blue and white report look with charts, calendars, cards and icon grids. Also a section redesign gallery or chart proposal sheet.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+:root{
+  /* layout: one column of numbered cards on a pale blue page; each card holds one new version */
+  --blue:#3483E1;--link:#1A6FDB;--navy:#0C1826;--bg:#EBF3FC;--panel:#fff;--soft:#F4F5F9;
+  --line:#DDE3EA;--line-soft:#EEF1F5;--ink:#0C1826;--ink-2:#5A6B7A;--ink-3:#7B8794;
+  --mute:#C5CED8;--wash:#E4EEFB;
+  --ig:#3483E1;--tt:#12A58C;--yt:#C99A12;
+  --b0:#3483E1;--b1:#12A58C;--b2:#C99A12;--b3:#B0489A;
+  --t0:#0C1826;--t1:#1F56A8;--t2:#3483E1;--t3:#7DB3F0;
+  --sp:#1F56A8;--org:#7DB3F0;
+  --q0:#E4EEFB;--q1:#BCD6F6;--q2:#7DB3F0;--q3:#3483E1;--q4:#1F56A8;
+  --note:#FFF6D9;--note-line:#F0DE9A;--note-ink:#5C4A00;
+  --head:Poppins,system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;--hand:Caveat,cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:22px}
+.note{background:var(--note);border:1px solid var(--note-line);color:var(--note-ink);border-radius:10px;padding:9px 14px;font-size:14px}
+.hero{background:var(--panel);border-radius:18px;padding:26px 26px 22px;box-shadow:0 6px 20px rgba(52,131,225,.08)}
+.hand{font:600 24px/1 var(--hand);color:var(--blue)}
+h1{font:700 30px/1.15 var(--head);margin:4px 0 10px;text-wrap:balance}
+.hero p{margin:0 0 10px;max-width:68ch;color:var(--ink-2)}
+.hero p b{color:var(--ink);font-weight:600}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jump a{font:500 13px/1 var(--body);color:var(--link);background:var(--wash);border-radius:99px;padding:8px 12px;text-decoration:none}
+.jump a:hover,.jump a:focus-visible{background:#D3E4FA}
+.kind{background:var(--panel);border-radius:18px;padding:22px 26px 26px;box-shadow:0 6px 20px rgba(52,131,225,.08);display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.kind>header{display:flex;align-items:center;gap:12px}
+.num{flex:none;min-width:38px;height:38px;padding:0 8px;border-radius:99px;background:var(--navy);color:#fff;font:600 16px/38px var(--head);text-align:center}
+h2{font:600 20px/1.2 var(--head);margin:0;text-wrap:balance}
+.said{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;color:var(--ink-2);max-width:78ch}
+.said dt{font:600 12px/1.7 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.said dd{margin:0}
+.viz{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.viz+.viz{margin-top:2px}
+.viz h3{font:600 15px/1.3 var(--head);margin:0}
+.viz .sub{margin:-8px 0 0;font-size:13px;color:var(--ink-2)}
+.plot{min-width:0;width:100%}
+.plot svg{display:block;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl-l{font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);margin-right:2px}
+button{font:inherit;color:inherit}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:500 13px/1.1 var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--wash);border-color:#A9C8F0}
+.chip[aria-pressed="false"]{color:var(--ink-2)}
+.chip.tg[aria-pressed="false"]{color:var(--ink-3)}
+.chip.tg[aria-pressed="false"] .sw{background:var(--mute)!important}
+.chip:hover{border-color:var(--blue)}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.sw.dot{border-radius:50%}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:6px 13px;font:500 13px/1.1 var(--body);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,24,38,.14)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.stat b{font:700 44px/1 var(--head)}
+.stat span{color:var(--ink-2);max-width:46ch}
+.fine{font-size:12.5px;color:var(--ink-3);margin:0}
+svg text{font-family:var(--body)}
+.ax{fill:var(--ink-3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.lbl{fill:var(--ink);font-size:12.5px;font-weight:600}
+.lbl2{fill:var(--ink-2);font-size:12px}
+.grid{stroke:var(--line-soft);stroke-width:1}
+.ref{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4}
+.hit{fill:transparent}
+svg [tabindex]{outline:none}
+svg [tabindex]:focus-visible{stroke:var(--navy);stroke-width:2}
+.tip{position:fixed;z-index:20;display:none;pointer-events:none;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(12,24,38,.2);max-width:270px}
+.tip-t{font-weight:600;margin-bottom:3px}
+.tip-r{display:flex;align-items:center;gap:7px}
+.tip-r b{font-weight:600;font-variant-numeric:tabular-nums}
+.tip-r span.l{color:#C5D3E3}
+.tip-k{width:12px;height:3px;border-radius:2px;flex:none}
+details.tv{font-size:13px}
+details.tv summary{cursor:pointer;color:var(--link);width:max-content}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink-2)}
+
+/* 10 sieve */
+.tall{display:flex;gap:2px;height:28px}
+.tall div{border-radius:4px;color:#fff;font:600 12.5px/28px var(--body);padding-left:8px;white-space:nowrap;overflow:visible;min-width:0}
+.tall div.dark{color:var(--navy)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.step{background:var(--soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.step .k{font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.step .q{font:600 14.5px/1.3 var(--head);margin:0}
+.step .tier{display:flex;align-items:center;gap:8px;font-weight:600}
+.step .n{font:700 24px/1 var(--head)}
+.step .n small{font:500 13px/1 var(--body);color:var(--ink-2);margin-left:6px}
+.step code{font:400 12px/1.4 var(--mono);background:#fff;border-radius:6px;padding:5px 7px;color:var(--ink-2);overflow-wrap:anywhere}
+.step .on{margin-top:auto;font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--mute);padding-top:8px}
+
+/* 11 matching */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.post{background:var(--soft);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.post .who{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;background:var(--wash);color:var(--sp);font:600 13px/34px var(--head);text-align:center;flex:none}
+.post .meta{font-size:12.5px;color:var(--ink-3);font-weight:400}
+.post p{margin:0;line-height:1.9}
+mark{background:#D3E4FA;color:var(--ink);border-radius:5px;padding:2px 5px;font-weight:500;white-space:nowrap}
+.bn{display:inline-block;min-width:18px;height:18px;border-radius:99px;background:var(--navy);color:#fff;font:600 11px/18px var(--body);text-align:center;margin-left:4px;vertical-align:2px}
+.meters{display:flex;flex-direction:column;gap:12px}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.meter .nm{font-weight:500}
+.meter .vl{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px}
+.meter .vl b{color:var(--ink);font-weight:600}
+.track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--wash);position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--blue)}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--navy);border-radius:1px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:400 12.5px/1 var(--mono);background:var(--wash);border-radius:99px;padding:7px 11px}
+.tag b{font:600 12px/1 var(--body);margin-left:6px;color:var(--ink-2)}
+.tag.no{background:var(--soft);color:var(--ink-3)}
+.tag.no s{text-decoration-thickness:1.5px}
+.tag.no em{font:400 12px/1 var(--body);font-style:normal;margin-left:6px}
+.more{border:1px dashed var(--mute);background:#fff;border-radius:99px;padding:6px 11px;font-size:12.5px;color:var(--link);cursor:pointer}
+
+/* 16 creators */
+.search{border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:400 13.5px/1.2 var(--body);min-width:190px;color:var(--ink);background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cc .who{display:flex;align-items:center;gap:10px;min-width:0}
+.cc .h{font-weight:600;overflow-wrap:anywhere}
+.cc .t{font-size:12.5px;color:var(--ink-3)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:var(--soft);border-radius:99px;padding:4px 9px;color:var(--ink-2)}
+.cc .big{font:700 22px/1 var(--head)}
+.cc .big small{font:400 12.5px/1 var(--body);color:var(--ink-3);margin-left:6px}
+.cc .er{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.cc .er b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cc .sp{font-size:12px;color:var(--ink-3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inbar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--blue);vertical-align:middle;margin-right:8px}
+td.l,th.l{text-align:left}
+.empty{color:var(--ink-3);padding:16px 0}
+
+/* 21 fit */
+.fit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.people figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.people figcaption{font-size:13px;color:var(--ink-2)}
+.people figcaption b{font:700 26px/1 var(--head);color:var(--ink);margin-right:6px}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:230px}
+.pg svg{width:100%;height:auto;display:block}
+
+/* 22 matrix */
+.dotc{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--blue);vertical-align:middle}
+.dotc.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
+td.c,th.c{text-align:center}
+
+/* 23 posts */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.pc{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pc .th{height:92px;background:var(--wash);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px}
+.pc .th .v{font:700 26px/1 var(--head)}
+.pc .th .v small{font:400 12px/1 var(--body);color:var(--ink-2);margin-left:5px}
+.pc .bd{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.x{align-self:flex-start;background:var(--navy);color:#fff;border-radius:99px;font:600 12px/1 var(--body);padding:6px 10px}
+.pc .cap{margin:0;font-size:13.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .h{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.pc .why{font-size:12.5px;color:var(--ink-3);margin-top:auto}
+.pc .go{font-size:13px;color:var(--link)}
+
+@media (max-width:760px){
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.fit{grid-template-columns:minmax(0,1fr)}
+  .kind,.hero{padding:18px 16px 20px}
+  .viz{padding:14px}
+  h1{font-size:25px}
+}
+@media (max-width:440px){
+  .steps,.people{grid-template-columns:minmax(0,1fr)}
+  .stat b{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note"><b>Made-up example.</b> Every name and number on this page is invented. The topic is home baking; the brands and creators don't exist.</div>
+
+  <div class="hero">
+    <div class="hand">second round</div>
+    <h1>New versions of the sections that could be better</h1>
+    <p>You marked eleven kinds of section as "could be better" or "don't like". Each card below shows one new version, in the look of the report you liked most. The numbers are the same as in the gallery.</p>
+    <p><b>How to mark:</b> reply with the numbers you'd keep, the ones to change, and what bothers you. Everything can be clicked or hovered.</p>
+    <nav class="jump" aria-label="Sections">
+      <a href="#k4">4 Recent months</a><a href="#k8">8 Brand comparison</a><a href="#k9">9 Tiers over time</a><a href="#k10">10 Tier rules</a><a href="#k11">11 How a brand is matched</a><a href="#k13">13 Group against group</a><a href="#k15">15 Audience by platform</a><a href="#k16">16 Creator list</a><a href="#k21">21 Target group fit</a><a href="#k22">22 Outliers and cross-platform</a><a href="#k23">23 Top posts</a>
+    </nav>
+  </div>
+
+  <section class="kind" id="k4">
+    <header><span class="num">4</span><h2>Recent months against the average</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Okay, but it could be better.</dd><dt>New</dt><dd>The whole year stays in view, so the last three months have context. One headline number says the answer first.</dd></dl>
+    <div class="viz">
+      <div class="stat"><b id="k4-big"></b><span id="k4-cap"></span></div>
+      <div class="plot" id="k4-plot"></div>
+      <p class="fine" id="k4-fine"></p>
+      <div id="k4-table"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k8">
+    <header><span class="num">8</span><h2>Brand comparison over time</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Good as a concept; it can be better visually, interactively and creatively.</dd><dt>New</dt><dd>Every brand is always drawn, so a chosen brand is read against the others. Names sit at the line ends. A switch turns the same chart into share or into rank, where you see who overtakes whom.</dd></dl>
+    <div class="viz">
+      <div class="row">
+        <div class="ctl" id="k8-brands"><span class="ctl-l">Brands</span></div>
+        <div class="ctl"><span class="ctl-l">Show</span><div class="seg" id="k8-measure"></div></div>
+      </div>
+      <div class="plot" id="k8-plot"></div>
+      <div id="k8-table"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k9">
+    <header><span class="num">9</span><h2>Tiers over time</h2></header>
+    <dl class="said"><dt>You said</dt><dd>The four small charts can definitely be better, and so can posts per day.</dd><dt>New</dt><dd>One chart with the four tiers stacked, so the total and the mix are read together. Click a tier to single it out. Posts per day become a calendar, with the event week marked.</dd></dl>
+    <div class="viz">
+      <h3>Posts that mention the brand, by tier</h3>
+      <div class="row">
+        <div class="ctl" id="k9-tiers"><span class="ctl-l">Tier</span></div>
+        <div class="ctl"><span class="ctl-l">Show</span><div class="seg" id="k9-mode"></div></div>
+      </div>
+      <div class="plot" id="k9-plot"></div>
+      <div id="k9-table"></div>
+    </div>
+    <div class="viz">
+      <h3>Posts per day</h3>
+      <p class="sub">1 September to 30 November 2026. One square is one day.</p>
+      <div class="plot" id="k9-cal"></div>
+      <div class="legend" id="k9-cal-leg"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k10">
+    <header><span class="num">10</span><h2>Tier cards with their rules</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Don't really like the cards.</dd><dt>New</dt><dd>The rules are shown as the order they are checked in. A post is caught by the first rule it meets, and the rest move on. The bar on top shows the result.</dd></dl>
+    <div class="viz">
+      <h3 id="k10-title"></h3>
+      <div class="tall" id="k10-bar"></div>
+      <div class="steps" id="k10-steps"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k11">
+    <header><span class="num">11</span><h2>How a brand is matched</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Don't like it; there is a much better way.</dd><dt>New</dt><dd>One example post with the matched parts marked, next to how often each signal matched. The long hashtag list is folded away, and what is never counted is shown too.</dd></dl>
+    <div class="viz">
+      <h3>What counts as a mention of Hearth</h3>
+      <div class="two">
+        <div class="post" id="k11-post"></div>
+        <div>
+          <div class="meters" id="k11-meters"></div>
+          <p class="fine" style="margin-top:12px">A post can match on more than one signal, so the shares add up to more than 100%.</p>
+        </div>
+      </div>
+      <div><div class="ctl-l" style="margin-bottom:8px">Hashtags that count</div><div class="tags" id="k11-tags"></div></div>
+      <div><div class="ctl-l" style="margin-bottom:8px">Never counted</div><div class="tags" id="k11-no"></div></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k13">
+    <header><span class="num">13</span><h2>Group against group</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Like it, but there is potential.</dd><dt>New</dt><dd>Two dots per row, one for each group, with the gap drawn between them. Where the dots swap sides, the result flips.</dd></dl>
+    <div class="viz">
+      <h3 id="k13-title"></h3>
+      <div class="row">
+        <div class="legend"><span><i class="sw dot" style="background:var(--sp)"></i>Sponsored posts</span><span><i class="sw dot" style="background:var(--org)"></i>Normal posts</span></div>
+        <div class="ctl"><span class="ctl-l">Measure</span><div class="seg" id="k13-measure"></div></div>
+      </div>
+      <div class="plot" id="k13-plot"></div>
+      <div id="k13-table"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k15">
+    <header><span class="num">15</span><h2>Audience measures by platform</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Like the table, but there may be a better way to show it. The rest of the audience section stays as it is.</dd><dt>New</dt><dd>The same numbers as dots on one scale, so the platform that stands out in each row is seen at once.</dd></dl>
+    <div class="viz">
+      <h3>Who follows baking creators, by platform</h3>
+      <div class="legend"><span><i class="sw dot" style="background:var(--ig)"></i>Instagram</span><span><i class="sw dot" style="background:var(--tt)"></i>TikTok</span><span><i class="sw dot" style="background:var(--yt)"></i>YouTube</span></div>
+      <div class="plot" id="k15-plot"></div>
+      <div id="k15-table"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k16">
+    <header><span class="num">16</span><h2>Creator list</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Lists are a bit boring and repetitive.</dd><dt>New</dt><dd>Creators as cards, each with its own small trend. The table is one click away for people who want rows, and it has bars inside the cells.</dd></dl>
+    <div class="viz">
+      <div class="row">
+        <input class="search" id="k16-q" type="search" placeholder="Search a creator or topic" aria-label="Search a creator or topic">
+        <div class="ctl" id="k16-size"><span class="ctl-l">Size</span></div>
+        <div class="ctl"><span class="ctl-l">View</span><div class="seg" id="k16-view"></div></div>
+      </div>
+      <div id="k16-out"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k21">
+    <header><span class="num">21</span><h2>Target group fit</h2></header>
+    <dl class="said"><dt>You said</dt><dd>We can have a better visualization.</dd><dt>New</dt><dd>The audience as 100 people next to an average account, then one row per trait with the average marked on the bar.</dd></dl>
+    <div class="viz">
+      <h3>How well baking creators reach the target group</h3>
+      <div class="fit">
+        <div class="people" id="k21-people"></div>
+        <div>
+          <div class="meters" id="k21-meters"></div>
+          <p class="fine" style="margin-top:12px">Bar: followers of baking creators. Dark line: an average account on the same platforms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kind" id="k22">
+    <header><span class="num">22</span><h2>Outlier posts and cross-platform creators</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Really don't like how the two tables look.</dd><dt>New</dt><dd>Every post is one dot, placed by how far it is above its creator's normal, so the outliers stand apart. Cross-platform creators become a grid of dots.</dd></dl>
+    <div class="viz">
+      <h3 id="k22-title"></h3>
+      <div class="plot" id="k22-plot"></div>
+    </div>
+    <div class="viz">
+      <h3>Creators who posted about a brand on more than one platform</h3>
+      <div class="tw" id="k22-matrix"></div>
+    </div>
+  </section>
+
+  <section class="kind" id="k23">
+    <header><span class="num">23</span><h2>Top posts</h2></header>
+    <dl class="said"><dt>You said</dt><dd>Find a different way to show it than a list.</dd><dt>New</dt><dd>Posts as cards: the views lead, and each card says how far above the creator's normal the post is and why it is on the page.</dd></dl>
+    <div class="viz">
+      <div class="row">
+        <div class="ctl" id="k23-plat"><span class="ctl-l">Platform</span></div>
+        <div class="ctl"><span class="ctl-l">Order</span><div class="seg" id="k23-sort"></div></div>
+      </div>
+      <div class="posts" id="k23-out"></div>
+    </div>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
