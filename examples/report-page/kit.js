@@ -277,7 +277,10 @@ window.KIT = (function () {
 
   /* ---------- 4 recent months against the average ---------- */
   /* one series: {values, unit, caption}
-     several, behind switches: {picks: [{label, options: [{id, label}]}], sets: {'id|id': {values, unit, caption}}} */
+     several, behind switches: {picks: [{label, options: [{id, label}]}], sets: {'id|id': {values, unit, caption}}}
+     recent: how many months at the end are set against the average (3 unless said).
+     averageOver: 'all' makes the average month the mean of every month; left out, it is the mean of the months before the recent ones.
+     Use the one the workbook uses, and say it in the caption */
   K.recentMonths = function (host, d) {
     var c = card(host, d.title), cur = (d.picks || []).map(function (p) { return p.options[0].id; });
     if (d.picks) {
@@ -288,10 +291,11 @@ window.KIT = (function () {
     var plot = el('div', { class: 'plot' }, c), fine = el('p', { class: 'fine' }, c), tv = el('div', null, c);
     function draw() {
       var S = d.picks ? d.sets[cur.join('|')] : d, data = S.values, unit = S.unit || d.unit, n = data.length, rc = d.recent || 3;
-      var base = data.slice(0, n - rc).reduce(function (a, b) { return a + b; }, 0) / (n - rc);
+      var all = d.averageOver === 'all', bn = all ? n : n - rc;
+      var base = data.slice(0, bn).reduce(function (a, b) { return a + b; }, 0) / bn;
       var recent = data.slice(n - rc).reduce(function (a, b) { return a + b; }, 0) / rc, lift = Math.round((recent / base - 1) * 100);
       big.textContent = (lift >= 0 ? '+' : '') + lift + '%'; cap.textContent = S.caption || d.caption || '';
-      fine.textContent = 'Average month: the mean of the ' + (n - rc) + ' months before, ' + f0(base) + ' ' + unit + '.';
+      fine.textContent = 'Average month: the mean of ' + (all ? 'all ' + n + ' months' : 'the ' + (n - rc) + ' months before') + ', ' + f0(base) + ' ' + unit + '.';
       tv.replaceChildren();
       tableView(tv, ['Month', unit.charAt(0).toUpperCase() + unit.slice(1), 'Against the average month'], data.map(function (v, i) { return [d.full[i], f0(v), (v >= base ? '+' : '') + Math.round((v / base - 1) * 100) + '%']; }));
       plot.replaceChildren();
@@ -564,15 +568,19 @@ window.KIT = (function () {
   /* d: {title, unit, total, post: {initials, handle, meta, label: {t, n}, caption: [text or {t, n}]}, signals: [{name, v}], tags: [[tag, count]], show, never: [[what, why]]}.
      One example post with the matched parts marked: n is the number of the signal the part belongs to (1 is the first signal).
      signals: one bar each, v out of total. tags: the hashtags that count, the first four (or show) visible. never: what is never counted, and why.
-     The counts are for one brand on one platform: say which in the title. unit: "posts" unless said */
+     The counts are for one brand on one platform: say which in the title. unit: "posts" unless said.
+     Optional: post, the count of a tag (a tag alone: [tag]), tags and never. Leave out what the workbook doesn't hold */
   K.brandMatch = function (host, d) {
-    var c = card(host, d.title), two = el('div', { class: 'two' }, c), post = el('div', { class: 'post' }, two), who = el('div', { class: 'who' }, post);
+    var c = card(host, d.title), two = el('div', d.post ? { class: 'two' } : null, c);
     function mk(parent, text, n) { var m = el('mark', null, parent, text); el('span', { class: 'bn' }, m, String(n)); }
     function line(parent, segs) { segs.forEach(function (s) { if (typeof s === 'string') parent.appendChild(document.createTextNode(s)); else mk(parent, s.t, s.n); }); }
-    el('span', { class: 'av' }, who, d.post.initials);
-    var w2 = el('div', null, who); el('div', null, w2, d.post.handle); el('div', { class: 'meta' }, w2, d.post.meta);
-    if (d.post.label) line(el('p', null, post), [d.post.label]);
-    line(el('p', null, post), d.post.caption);
+    if (d.post) {
+      var post = el('div', { class: 'post' }, two), who = el('div', { class: 'who' }, post);
+      el('span', { class: 'av' }, who, d.post.initials);
+      var w2 = el('div', null, who); el('div', null, w2, d.post.handle); el('div', { class: 'meta' }, w2, d.post.meta);
+      if (d.post.label) line(el('p', null, post), [d.post.label]);
+      line(el('p', null, post), d.post.caption);
+    }
     var right = el('div', null, two), ms = el('div', { class: 'meters' }, right);
     d.signals.forEach(function (s, i) {
       var pct = Math.round(s.v / d.total * 100), m = el('div', { class: 'meter' }, ms), nm = el('div', { class: 'nm' }, m, s.name);
@@ -581,14 +589,16 @@ window.KIT = (function () {
       el('i', null, el('div', { class: 'track wash' }, m)).style.width = pct + '%';
     });
     el('p', { class: 'fine' }, right, 'A post can match on more than one signal, so the shares add up to more than 100%.');
-    el('div', { class: 'tagl' }, c, 'Hashtags that count');
+    if (!d.tags) d.tags = [];
+    if (d.tags.length) el('div', { class: 'tagl' }, c, 'Hashtags that count');
     var th = el('div', { class: 'tags' }, c), open = false, first = d.show || 4;
     function drawTags() {
       th.replaceChildren();
-      d.tags.slice(0, open ? d.tags.length : first).forEach(function (t) { var x = el('span', { class: 'tag' }, th, t[0]); el('b', null, x, f0(t[1])); });
+      d.tags.slice(0, open ? d.tags.length : first).forEach(function (t) { var x = el('span', { class: 'tag' }, th, t[0]); if (t[1] != null) el('b', null, x, f0(t[1])); });
       if (d.tags.length > first) el('button', { type: 'button', class: 'tagmore' }, th, open ? 'Show fewer' : '+' + (d.tags.length - first) + ' more').addEventListener('click', function () { open = !open; drawTags(); });
     }
     drawTags();
+    if (!d.never || !d.never.length) return;
     el('div', { class: 'tagl' }, c, 'Never counted');
     var no = el('div', { class: 'tags' }, c);
     d.never.forEach(function (x) { var t = el('span', { class: 'tag no' }, no); el('s', null, t, x[0]); el('em', null, t, x[1]); });
@@ -1096,7 +1106,7 @@ window.KIT = (function () {
 
   /* ---------- 23 top posts ---------- */
   /* d: {platforms, all: false to leave out the "All" chip, filter: {label, key, options}, orders: [{id, label, unit}], big, unit, rank: true, whyLabel, show, posts}
-     a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why, url}. url: the post's address; without it "Open the post" is plain text
+     a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why, url}. url: the post's address; without it "Open the post" is plain text, and with url: false the line is left out
      the big number is post[big] with its unit ("views" unless said). rank: the badge is the post's place in the chosen order */
   K.postCards = function (host, d) {
     var orders = d.orders || [{ id: 'views', label: 'Most views' }, { id: 'x', label: 'Furthest above normal' }], big = d.big || 'views', unit = d.unit || 'views';
@@ -1134,7 +1144,7 @@ window.KIT = (function () {
         if (p.rows) { var kv = el('div', { class: 'kv' }, bd); p.rows.forEach(function (r) { var x = el('div', null, kv); el('span', null, x, r[0]); el('b', null, x, r[1]); }); }
         var ft = el('div', { class: 'ft' }, bd);
         if (p.why) el('div', { class: 'why' }, ft, (d.whyLabel || 'On the page because of: ') + p.why);
-        if (p.url) el('a', { class: 'go', href: p.url, target: '_blank', rel: 'noopener' }, ft, 'Open the post ↗'); else el('div', { class: 'go' }, ft, 'Open the post ↗');
+        if (p.url) el('a', { class: 'go', href: p.url, target: '_blank', rel: 'noopener' }, ft, 'Open the post ↗'); else if (p.url !== false) el('div', { class: 'go' }, ft, 'Open the post ↗');
       });
       if (list.length > shown.length) el('button', { type: 'button', class: 'more' }, more, 'Show ' + (list.length - shown.length) + ' more').addEventListener('click', function () { open = true; draw(); });
     }

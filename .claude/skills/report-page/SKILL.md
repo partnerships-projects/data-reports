@@ -1,6 +1,6 @@
 ---
 name: report-page
-description: Builds a report's page from its plan. Stage 1 makes the bare structured page, with every section and data point as a placeholder. Stage 2 designs it on sample data: a visual for each data point, picked from the section catalogue. Use after the report plan has its OK.
+description: Builds a report's page from its plan. Stage 1 makes the bare structured page, with every section and data point as a placeholder. Stage 2 designs it on sample data: a visual for each data point, picked from the section catalogue. Stage 3 fills the approved page with the workbook's checked numbers. Use after the report plan has its OK, and again when the workbook's tables are checked.
 ---
 
 # Report page
@@ -8,9 +8,9 @@ description: Builds a report's page from its plan. Stage 1 makes the bare struct
 | | |
 |---|---|
 | Run | /report-page |
-| When | After the plan has its OK. Again when the plan's sections or data points change |
-| Reads | The report's `plan.md`. Stage 2 also reads `reference/section-catalogue.md` and `examples/report-page/` in data-reports |
-| Writes | Nothing in a repo or on Vercel until the OK; the page shown for review is a private link. Then `index.html` in the report's own repo and on the report's Vercel project; after stage 2 also `kit.css`, `kit.js` and `data.js`. Never in data-reports |
+| When | After the plan has its OK. Again when the plan's sections or data points change. Stage 3: when a person has set the workbook's tables to Checked |
+| Reads | The report's `plan.md`. Stage 2 also reads `reference/section-catalogue.md` and `examples/report-page/` in data-reports. Stage 3 also reads the report's workbook, as today's export |
+| Writes | Nothing in a repo or on Vercel until the OK; the page shown for review is a private link. Then `index.html` in the report's own repo and on the report's Vercel project; after stage 2 also `kit.css`, `kit.js` and `data.js`; after stage 3 also `make_data.js`. Never in data-reports, and never in the workbook |
 | Touches live systems | yes: Vercel, only after the OK |
 
 ## Stage 1: structure
@@ -49,12 +49,35 @@ Works on the stage 1 page. Also reads `reference/section-catalogue.md` and the e
 - The client asks for another section or data point: the plan changes first, then stage 1, then this stage for what changed. Only a visual: change the page.
 - A new kind the person wants kept: show its catalogue row and its code for the example page, and add both to data-reports after their OK.
 
+## Stage 3: real numbers
+
+Works on the approved page of stage 2 and on the workbook. Also reads the plan.
+
+1. **Check it applies.** The client has not approved the page of stage 2: say so and stop. No workbook, or none of its tables is Checked: say so and stop.
+2. **Read the workbook.** Export the Sheet as .xlsx through the Drive connector, today, into the scratch folder. `python3 [path to data-reports]/.claude/skills/report-page/scripts/workbook_tables.py [workbook.xlsx] [scratch folder]`. It writes `tables.json` and prints each table with its status.
+3. **Match blocks to tables.** A block's tables are the ones that hold its data points (`data-points`). The header takes "Header numbers" and Key findings takes "Key findings", both on the Summary tab. A block is ready when every one of its tables is Checked. Filled is not Checked: a person sets Checked in the workbook, the skill never does.
+4. **Blocks that aren't ready: the person decides.** Wait, or leave the block out for now. Left out means: commented out in `index.html` with the date and the reason, and its entry taken out of `data.js`. A section with no block left goes too, with its link in the header. A page never shows sample numbers next to real ones.
+5. **Write `make_data.js`.** In the scratch folder, with `page_data.js` from this skill's `scripts` folder. The new page is a copy of the approved one in its own folder, with `kit.css` and `kit.js` taken again from the example page, unchanged: stage 3 needs their current version. It starts from the approved page's `data.js` and replaces every entry from the checked tables. No number is typed in it. Names come from the workbook too: brands, creators, months, countries. A text that states a definition (a foot line, a tier rule) follows the plan and the table's note. A part of a block the workbook doesn't hold, such as an example post: leave the part out when the kind allows it, and name it in the chat.
+6. **A figure the page works out itself** (growth against the average, a gap, a total): where the workbook holds the same figure, `make_data.js` works it out the way the page does and stops when the two differ. Then the block's setting or its caption changes, never the workbook. The comment above each kind in `kit.js` lists its settings.
+7. **The page's own words.** "Sample data" goes from the tag at the top, the title and the description. The header's text and "About this report" no longer speak of what was left out; one row says what is not in this version.
+8. **Check it.** `node [path to data-reports]/.claude/skills/report-page/scripts/check_page_data.js [approved page folder] [new page folder] [scratch folder]/tables.json`. It must print "ready to show". Then read its lists: numbers that are not in the block's tables, names from the sample data, columns of checked tables that no block shows. Each item is fixed or explained in the chat. Open the page and press every control, as in stage 2, step 7.
+9. **Show it once.** A private link. In the chat: the link, one table (block, its tables, filled or left out with the reason), the checker's last line, its lists with a word on each item, and the ask for the OK.
+
+### After the OK of stage 3
+
+- Save the page's files and `make_data.js` in the report's repo. `tables.json` and the export are scratch files and stay out of git.
+- Put the page on the report's Vercel project behind a password. No way to set one: say so and stop.
+- The person sends the link to the client. The skill doesn't.
+- A number changes: the workbook first, through /report-data and the person's Checked, then steps 2 to 9 again. `data.js` is never edited by hand.
+- A block that was left out and is Checked now: steps 2 to 9 again.
+
 ## Done when
 
 - Every section and data point of the plan is on the page, in the plan's order.
 - The person making the report opened the page and gave the OK.
 - Nothing was written to a repo or to Vercel before the OK.
 - After stage 2: every data point of the plan is on the designed page, and the person gave the OK for it.
+- After stage 3: every block on the page is filled from checked tables or left out with its reason, the checker printed "ready to show", and the person gave the OK.
 
 ## Rules
 
@@ -65,3 +88,4 @@ From "from now on" corrections. One line each, dated.
 - 2026-12-10: The bare page is for us and never goes to the client; the client sees the designed page. It shows no sources: table names stay in the plan.
 - 2026-12-14: Every report uses the same fonts, colours and card design, for now. Which sections and visuals appear follows the data.
 - 2026-12-14: `kit.js` and `kit.css` are the same files in every report. What one report needs on top goes in `extra.js`.
+- 2026-12-15: The page takes its numbers from tables a person set to Checked, through a script. A page never shows sample numbers next to real ones.
