@@ -7,11 +7,13 @@ How to use it
   2. Copy this file next to the script on the machine that runs it, then: from pull_helpers import *
   3. Pull by day:   pull_by_day(client, SQL, "2026-01-01", "2026-02-01", OUT, "posts_instagram", params)
      Look up ids:   lookup(client, SQL, ids, OUT, "creators_instagram", params)
-     Load posts:    load(OUT, "posts_instagram", keys=("user_id", "post_id"))   one row per post, its newest scrape
+     Load posts:    load(OUT, "posts_instagram", keys=("user_id", "post_id"), fill=("views",))
+                    one row per post, its newest scrape; a column named in fill comes from the newest scrape that has it
 
 The pull saves every scrape row the query returns. One row per post is made after loading, across all files:
 a post can sit in two day files when its date differs between scrapes, and a newer scrape can lack a value
-an older one has. Files are parquet, which needs pyarrow on the machine that runs the script.
+an older one has. Name those columns in fill (the report's own column names); it prints for how many posts
+an older scrape was used. Files are parquet, which needs pyarrow on the machine that runs the script.
 
 SQL for pull_by_day filters on {d1:DateTime} and {d2:DateTime}; SQL for lookup filters on {ids:Array(String)}.
 The patterns come from the game launch report's scripts (2026-11), where they ran on the real database.
@@ -62,20 +64,32 @@ def save(df, out, name):
     _write(df, os.path.join(out, name))
 
 
-def load(out, prefix, keys=None, by="date_scraped"):
+def load(out, prefix, keys=None, by="date_scraped", fill=None):
     """Every saved file whose name starts with prefix, as one table.
-    With keys, for example ("user_id", "post_id"): one row per post across all the files, its newest scrape."""
+    With keys, for example ("user_id", "post_id"): one row per post across all the files, its newest scrape.
+    With fill, for example ("views",): those columns come from the newest scrape that has a value."""
     names = sorted(os.path.basename(f)[:-len(".parquet")] for f in glob.glob(os.path.join(out, prefix + "*.parquet")))
     parts = [_read(os.path.join(out, n)) for n in names]
     df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
-    return latest(df, keys, by) if keys else df
+    return latest(df, keys, by, fill) if keys else df
 
 
-def latest(df, keys=("user_id", "post_id"), by="date_scraped"):
-    """One row per post: the newest scrape. Done here, not in SQL, where it has hit the memory limit."""
+def latest(df, keys=("user_id", "post_id"), by="date_scraped", fill=None):
+    """One row per post: the newest scrape. Done here, not in SQL, where it has hit the memory limit.
+    A column named in fill that is empty in the newest scrape is taken from the newest scrape that has it."""
     if df.empty:
         return df
-    return df.sort_values(by).drop_duplicates(list(keys), keep="last").reset_index(drop=True)
+    keys = list(keys)
+    df = df.sort_values(by)
+    one = df.drop_duplicates(keys, keep="last").reset_index(drop=True)
+    for col in fill or ():
+        older = df[df[col].notna()].drop_duplicates(keys, keep="last")[keys + [col]].rename(columns={col: "_older"})
+        one = one.merge(older, on=keys, how="left")
+        gap = one[col].isna() & one["_older"].notna()
+        one[col] = one[col].where(~gap, one["_older"])
+        one = one.drop(columns="_older")
+        print(f"  {col}: taken from an older scrape for {int(gap.sum()):,} of {int(one[col].notna().sum()):,} posts that have one")
+    return one
 
 
 def _memory(e):
