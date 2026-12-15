@@ -13,6 +13,7 @@ A report can change a rule; the change goes in that report's plan with the reaso
 | Followers | The creator's latest profile reading. YouTube: subscribers | Sports league report, 2026-12 |
 | Views | Instagram: views on videos. TikTok: plays. YouTube: views | Sports league report, 2026-12 |
 | Engagements | Likes plus comments. Shares and saves only where the platform has them, and said so | Sports league report, 2026-12; game launch report, 2026-11 |
+| Post link | Instagram: `instagram.com/p/[post code]/`. TikTok: `tiktok.com/@[username]/video/[post id]`. YouTube: `youtube.com/watch?v=[post id]`. Checked before use: the code or id is different on every post | Game launch report, 2026-11 |
 | Engagement rate | Average likes and comments per matching post, divided by the creator's followers | Sports league report, 2026-12 |
 | Typical | The median, not the average | Sports league report, 2026-12 |
 | Shares of profile details | Measured on the creators who have that detail, with the count shown | Sports league report, 2026-12 |

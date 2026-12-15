@@ -20,6 +20,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
+LIST_ROWS = 20  # free lines under "Decisions made" and under "Still open" on the first tab. A test fill on 2026-12-15 needed 7 and 11
+
 YELLOW, GREEN, ORANGE, HEAD, PALE = "FFF2CC", "D9EAD3", "FCE5CD", "E8EEF7", "F4F5F9"
 STATUSES = ["Empty", "Filled", "Checked", "Not available"]
 LEGEND = [("Yellow", YELLOW, "Placeholder: to fill, or a number that is not checked yet"),
@@ -311,10 +313,10 @@ def build(plan_path, layout_path, out_path):
     r += 2
     st.cell(r, 1, "Decisions made").font = Font(bold=True, size=12)
     st.cell(r + 1, 1, "Made while filling, each with its date. A decision that changes a definition goes into the plan first.").font = grey
-    r = small_table(st, r + 2, ["Topic", "Date", "Decision"], [[None, None, None]] * 6) + 2
+    r = small_table(st, r + 2, ["Topic", "Date", "Decision"], [[None, None, None]] * LIST_ROWS) + 2
     st.cell(r, 1, "Still open").font = Font(bold=True, size=12)
     st.cell(r + 1, 1, "Gaps and caveats found while filling. They end up in the methodology.").font = grey
-    small_table(st, r + 2, ["Topic", "Date", "What is open"], [[None, None, None]] * 6)
+    small_table(st, r + 2, ["Topic", "Date", "What is open"], [[None, None, None]] * LIST_ROWS)
     for col, w in zip("ABCDEFGHIJ", (14, 30, 40, 22, 44, 14, 16, 12, 12, 50)):
         st.column_dimensions[col].width = w
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

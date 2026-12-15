@@ -76,6 +76,24 @@ def a1(ws, c1, r1, c2, r2):
     return f"{name}!{get_column_letter(c1)}{r1}:{get_column_letter(c2)}{r2}"
 
 
+def joined(blocks):
+    """Blocks right under each other in the same columns of one tab go as one block: fewer writes to the Sheet."""
+    out = []
+    for b in sorted(blocks, key=lambda b: (b["range"].rsplit("!", 1)[0],) + tuple(range_boundaries(b["range"].rsplit("!", 1)[1]))):
+        sheet, ref = b["range"].rsplit("!", 1)
+        c1, r1, c2, r2 = range_boundaries(ref)
+        last = out[-1] if out else None
+        if last and last["at"][:3] == (sheet, c1, c2) and last["at"][3] + 1 == r1:
+            last["values"] += b["values"]
+            last["at"] = (sheet, c1, c2, r2)
+            last["range"] = f"{sheet}!{get_column_letter(c1)}{last['first']}:{get_column_letter(c2)}{r2}"
+            if b["table"] not in last["table"].split(", "):
+                last["table"] += ", " + b["table"]
+        else:
+            out.append({"range": b["range"], "values": [list(v) for v in b["values"]], "table": b["table"], "at": (sheet, c1, c2, r2), "first": r1})
+    return [{k: b[k] for k in ("range", "values", "table")} for b in out]
+
+
 def tables_of(wb):
     """Every named table: {name: (sheet, first col, header row, last col, last row)}."""
     out = {}
@@ -266,7 +284,7 @@ def check(argv):
         stop(problems + ["nothing was written"])
 
     os.makedirs(out, exist_ok=True)
-    plan = {"made_on": date, "by": by, "workbook": os.path.basename(book), "writes": writes + status + lists}
+    plan = {"made_on": date, "by": by, "workbook": os.path.basename(book), "writes": writes + joined(status) + joined(lists)}
     json.dump(plan, open(os.path.join(out, "fill.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for w in plan["writes"]:
         sheet, ref = w["range"].rsplit("!", 1)
@@ -281,7 +299,7 @@ def check(argv):
         print(line)
     empty = [n for n in tabs if n not in (numbers.get("tables") or {}) and str(st_ws.cell(st_rows.get(n, 1), col["Status"]).value or "").strip() in ("", "Empty")]
     print(f"\ntables filled {len(lines)} · left alone {len(skipped)} · still empty {len(empty)}" + (": " + ", ".join(sorted(empty)) if empty else ""))
-    print(f"cells to write {sum(len(r) for w in writes for r in w['values'])} in {len(writes)} blocks · status rows {len(status)} · list lines {len(lists)}")
+    print(f"cells to write {sum(len(r) for w in writes for r in w['values'])} in {len(writes)} blocks · status rows {len(status)} · list lines {len(lists)} · writes to the Sheet {len(plan['writes'])}")
     print(f"written: {os.path.join(out, 'fill.json')} and {os.path.join(out, 'filled.xlsx')}")
 
 

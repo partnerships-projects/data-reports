@@ -7,6 +7,11 @@ How to use it
   2. Copy this file next to the script on the machine that runs it, then: from pull_helpers import *
   3. Pull by day:   pull_by_day(client, SQL, "2026-01-01", "2026-02-01", OUT, "posts_instagram", params)
      Look up ids:   lookup(client, SQL, ids, OUT, "creators_instagram", params)
+     Load posts:    load(OUT, "posts_instagram", keys=("user_id", "post_id"))   one row per post, its newest scrape
+
+The pull saves every scrape row the query returns. One row per post is made after loading, across all files:
+a post can sit in two day files when its date differs between scrapes, and a newer scrape can lack a value
+an older one has. Files are parquet, which needs pyarrow on the machine that runs the script.
 
 SQL for pull_by_day filters on {d1:DateTime} and {d2:DateTime}; SQL for lookup filters on {ids:Array(String)}.
 The patterns come from the game launch report's scripts (2026-11), where they ran on the real database.
@@ -30,35 +35,40 @@ def out_dir(script_file, name="data"):
     return path
 
 
+NO_PARQUET = "pull_helpers saves parquet files and this Python has no pyarrow. Install it (pip install pyarrow) and run again."
+
+
 def _write(df, path):
     try:
         df.to_parquet(path + ".parquet", index=False)
-    except ImportError:  # no pyarrow on this machine: gzipped CSV instead
-        df.to_csv(path + ".csv.gz", index=False, encoding="utf-8")
+    except ImportError:
+        raise SystemExit(NO_PARQUET)
 
 
 def _read(path):
-    if os.path.exists(path + ".parquet"):
+    if not os.path.exists(path + ".parquet"):
+        return pd.DataFrame()
+    try:
         return pd.read_parquet(path + ".parquet")
-    if os.path.exists(path + ".csv.gz"):
-        return pd.read_csv(path + ".csv.gz", dtype=str)
-    return pd.DataFrame()
+    except ImportError:
+        raise SystemExit(NO_PARQUET)
 
 
 def done(out, name):
-    return any(os.path.exists(os.path.join(out, name + ext)) for ext in (".parquet", ".csv.gz"))
+    return os.path.exists(os.path.join(out, name + ".parquet"))
 
 
 def save(df, out, name):
     _write(df, os.path.join(out, name))
 
 
-def load(out, prefix):
-    """Every saved file whose name starts with prefix, as one table."""
-    names = sorted({os.path.basename(f).replace(".parquet", "").replace(".csv.gz", "")
-                    for f in glob.glob(os.path.join(out, prefix + "*")) if f.endswith((".parquet", ".csv.gz"))})
+def load(out, prefix, keys=None, by="date_scraped"):
+    """Every saved file whose name starts with prefix, as one table.
+    With keys, for example ("user_id", "post_id"): one row per post across all the files, its newest scrape."""
+    names = sorted(os.path.basename(f)[:-len(".parquet")] for f in glob.glob(os.path.join(out, prefix + "*.parquet")))
     parts = [_read(os.path.join(out, n)) for n in names]
-    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    return latest(df, keys, by) if keys else df
 
 
 def latest(df, keys=("user_id", "post_id"), by="date_scraped"):
@@ -97,9 +107,9 @@ def fetch_ids(client, sql, ids, params=None):
         return pd.concat([fetch_ids(client, sql, ids[:half], params), fetch_ids(client, sql, ids[half:], params)], ignore_index=True)
 
 
-def pull_by_day(client, sql, start, end, out, name, params=None, keys=("user_id", "post_id")):
+def pull_by_day(client, sql, start, end, out, name, params=None):
     """One file per day for [start, end): name_YYYY-MM-DD. Days already saved are skipped.
-    Each file holds the newest scrape of each post. Prints one line per day and returns the rows saved in this run."""
+    Each file holds every scrape row the query returned. Prints one line per day and returns the rows saved in this run."""
     day, last, total = date.fromisoformat(start), date.fromisoformat(end), 0
     while day < last:
         fname = f"{name}_{day}"
@@ -108,12 +118,11 @@ def pull_by_day(client, sql, start, end, out, name, params=None, keys=("user_id"
         else:
             t0 = time.time()
             d1 = datetime.combine(day, datetime.min.time())
-            raw = fetch(client, sql, d1, d1 + timedelta(days=1), params)
-            df = latest(raw, keys) if keys and len(raw) else raw
+            df = fetch(client, sql, d1, d1 + timedelta(days=1), params)
             save(df, out, fname)
             total += len(df)
             who = f", {df['user_id'].nunique():,} accounts" if "user_id" in df.columns else ""
-            print(f"{fname}: {len(df):,} rows kept of {len(raw):,}{who}, {time.time() - t0:.0f}s")
+            print(f"{fname}: {len(df):,} rows{who}, {time.time() - t0:.0f}s")
         day += timedelta(days=1)
     print(f"{name}: {total:,} rows saved in this run")
     return total
@@ -121,8 +130,9 @@ def pull_by_day(client, sql, start, end, out, name, params=None, keys=("user_id"
 
 def lookup(client, sql, ids, out, name, params=None, chunk=1000, save_every=20):
     """Details for a list of ids, in chunks. Ids already looked up are skipped, found or not.
-    Use chunk=200 for a wide list of columns, and never more than 2,000: longer id lists are refused."""
-    path, seen_path = os.path.join(out, name), os.path.join(out, name + "_looked_up")
+    Use chunk=200 for a wide list of columns, and never more than 2,000: longer id lists are refused.
+    The ids looked up are kept in their own file, looked_up_[name], which load() never returns."""
+    path, seen_path = os.path.join(out, name), os.path.join(out, "looked_up_" + name)
     found, seen_df = _read(path), _read(seen_path)
     seen = set(seen_df["id"].astype(str)) if len(seen_df) else set()
     todo = sorted(set(map(str, ids)) - seen)
