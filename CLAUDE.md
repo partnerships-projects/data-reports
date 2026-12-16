@@ -27,7 +27,7 @@ Side area, not deliverability: don't mix it with other projects.
 | 3 | /report-workbook | The empty workbook, one tab per section | built 2026-12-14, in the shape of the final sports league workbook. Run twice by fresh sessions on made-up plans and pages on 2026-12-14. Upload to Drive as a Google Sheet tested once. The fixes from those runs are not run by a fresh session yet |
 | 4 | /report-data | The workbook filled with checked numbers | built 2026-12-15. Run twice by fresh sessions on a practice database of made-up posts on 2026-12-15. The fixes from the second run are not run by a fresh session yet. Not run on the real database yet |
 | 5 | /report-page | The page refilled from the workbook | built 2026-12-15 as stage 3 of /report-page. Run twice by fresh sessions on made-up pages and workbooks on 2026-12-15. The fixes from those runs are not run by a fresh session yet |
-| 6 | /report-methodology | The methodology doc and the short version on the page | not built |
+| 6 | /report-methodology | The methodology doc and the short version on the page | built 2026-12-16. Tried by hand on a made-up report. Not run by a fresh session yet |
 | 7 | /report-check | A list of gaps and mismatches for a person to judge | not built |
 
 Kinds of job covered: insight reports (several questions about a topic) and brand mentions by tier.
