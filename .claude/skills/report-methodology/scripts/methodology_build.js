@@ -104,8 +104,15 @@ list('Square brackets that are not the template\'s: an exact value such as "code
 function planTerms() {
   const a = plan.search(/^#{2,3}\s*8\.\s*Definitions/m); if (a < 0) return null;
   const rest = plan.slice(a).split('\n').slice(1), out = [];
-  for (const l of rest) { if (/^#{1,3}\s/.test(l)) break; if (l.trim().startsWith('|')) out.push(cells(l)); }
-  return out.filter(r => r.length >= 2 && !/^:?-{2,}/.test(r[0]) && !same(r[0], 'Term') && r[0]);
+  let inTable = false, isTerms = false;   // only the table whose heading row starts with "Term": a client's list under the same heading holds no definitions
+  for (const l of rest) {
+    if (/^#{1,3}\s/.test(l)) break;
+    if (!l.trim().startsWith('|')) { inTable = false; continue; }
+    const c = cells(l);
+    if (!inTable) { inTable = true; isTerms = same(c[0], 'Term'); continue; }
+    if (isTerms) out.push(c);
+  }
+  return out.filter(r => r.length >= 2 && !/^:?-{2,}/.test(r[0]) && r[0]);
 }
 const terms = planTerms(), where = tailTable(/^where each definition is$/i) || [];
 let covered = 0;

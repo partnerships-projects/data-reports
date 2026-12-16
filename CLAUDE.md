@@ -17,6 +17,7 @@ Side area, not deliverability: don't mix it with other projects.
 9. **Short.** Tables over paragraphs, plain words, absolute dates.
 10. **The brain waits.** Don't bring up brain updates during the work or after a step. They happen once, at the end, when Dona says the work is done.
 11. **Finished skills are frozen.** /report-plan and stage 1 of /report-page change only when a person asks for that change. Claude can propose a change and wait; it never edits them on its own.
+12. **One way to change a plan after its OK.** The skill that finds the plan out of step shows the change and waits. After the OK that skill writes it into `plan.md`: the version goes up by one, with one row in the change log, and the PDF is made again and replaces the one in Drive. A changed definition also goes to its row on the workbook's About tab. A link or a status in "Where it lives" is updated with no new version. A new ask, section or data point goes through /report-plan.
 
 ## How a report runs
 
@@ -29,6 +30,8 @@ Side area, not deliverability: don't mix it with other projects.
 | 5 | /report-page | The page refilled from the workbook | built 2026-12-15 as stage 3 of /report-page. Run twice by fresh sessions on made-up pages and workbooks on 2026-12-15. The fixes from those runs are not run by a fresh session yet |
 | 6 | /report-methodology | The methodology doc and the short version on the page | built 2026-12-16. Run twice by fresh sessions on made-up reports on 2026-12-16. Upload to Drive as a Google Doc tested once. The fixes from those runs are not run by a fresh session yet |
 | 7 | /report-check | A list of gaps and mismatches for a person to judge | built 2026-12-16. Run twice by fresh sessions on made-up reports on 2026-12-16. The fixes from those runs are not run by a fresh session yet |
+
+All seven were run in a row by fresh sessions on one made-up brief on 2026-12-16, on the practice database. The fixes from that run are not run by a fresh session yet.
 
 Kinds of job covered: insight reports (several questions about a topic) and brand mentions by tier.
 List pulls, demos and feeds are recognised by /report-plan, which says which steps to skip.

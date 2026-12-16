@@ -162,7 +162,7 @@ tablesOf(sec(4)).filter(t => col(t, 'Question') >= 0).forEach(t => {
   t.rows.filter(r => a < 0 || !r[a] || /^(none|no answer|not yet|open|waiting|\?|-)/i.test(r[a])).forEach(r => O('Open question ' + r[0] + ': ' + clip(r[col(t, 'Question')], 120), 'Plan, section 4', who >= 0 ? r[who] : 'See the plan'));
 });
 { const t = tableWith(sec(6), 'Answer'), a = col(t, 'Answer');
-  t.rows.filter(r => !r[a] || /^(none|no answer|not yet|open|waiting|asked|to check|\?|-)/i.test(r[a])).forEach(r => O('No answer from the data team: ' + clip(r[0], 100), 'Plan, section 6', 'Data team')); }
+  t.rows.filter(r => !r[a] || /^(none|no answer|not yet|not asked|open|waiting|asked|to check|\?|-)/i.test(r[a])).forEach(r => O('No answer from the data team: ' + clip(r[0], 100), 'Plan, section 6', 'Data team')); }
 { const t = tableWith(sec(8), 'Term', 'Status'), s = col(t, 'Status'), p = t.rows.filter(r => /proposed|open/i.test(r[s] || ''));
   if (p.length) O('Definitions the plan still marks proposed or open: ' + p.map(r => r[0] + ' (' + r[s] + ')').join(' · '), 'Plan, section 8', 'Report maker; the client where the plan says so'); }
 { const t = tableWith(sec(9), 'Link'), l = col(t, 'Link'), p = t.rows.filter(r => !r[l]);
@@ -179,7 +179,7 @@ const num = (line, label) => { const m = line.match(new RegExp(label + ' (\\d+)'
 if (A.page && A.approved && W) {
   const r = run('page-checker', 'report-page/scripts/check_page_data.js', [A.approved, A.page, A.tables]), counts = r.lines[r.lines.length - 2] || '';
   if (r.code !== 0) D('The page checker stops: ' + [...r.lines.filter(l => / NOT READY: /.test(l)).map(l => l.replace(/\s+/g, ' ').trim()), ...under(r.lines, /^The page itself/), ...(num(counts, 'left from the sample') ? [num(counts, 'left from the sample') + ' numbers or texts left from the sample data'] : [])].map(l => clip(l, 170)).slice(0, 6).join(' · '), 'Page: the page checker\'s lists, at the end', 'Stage 3 of /report-page');
-  [['sample names to judge', 'names from the sample data that the workbook doesn\'t hold'], ['shape differs', 'blocks whose data is shaped differently than on the approved page'], ['numbers to judge', 'numbers on the page that are not in their block\'s tables'], ['columns not shown', 'checked tables with columns the page mostly doesn\'t show']]
+  [['sample names to judge', 'names from the sample data that the workbook doesn\'t hold'], ['shape differs', 'places in the page\'s data that are shaped differently than on the approved page'], ['numbers to judge', 'numbers on the page that are not in their block\'s tables'], ['columns not shown', 'checked tables with columns the page mostly doesn\'t show']]
     .forEach(([k, text]) => { const n = num(counts, k); if (n) J(n + ' ' + text, 'Page: the page checker\'s lists, at the end'); });
   C('The page against today\'s workbook (page checker)', r.code === 0 ? clip(counts, 220) : 'it stops');
 } else if (A.page) O('The page checker did not run: it needs the approved page on sample data and today\'s export', 'The approved page folder', 'Report maker');

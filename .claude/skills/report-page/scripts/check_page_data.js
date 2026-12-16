@@ -24,7 +24,7 @@ const blocksOf = h => [...h.matchAll(/<div[^>]*data-kit="([^"]+)"[^>]*>/g)].map(
 const oldHtml = html(oldDir), newHtml = html(newDir);
 const oldBlocks = blocksOf(oldHtml), newBlocks = blocksOf(newHtml);
 
-const SETTINGS = new Set(['show', 'recent', 'href', 'id', 'color']);   // how the block is laid out, not data
+const SETTINGS = new Set(['show', 'recent', 'href', 'id', 'color', 'cols', 'max']);   // how the block is laid out, not data
 const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
 const MULT = { K: 1e3, M: 1e6, B: 1e9 };
 

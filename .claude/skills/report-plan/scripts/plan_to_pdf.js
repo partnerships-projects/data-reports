@@ -64,7 +64,7 @@ function table(t) {
       `<div class="q"><b>${inline(cell(r[0]))} · ${inline(cell(r[2]))}.</b> ${inline(cell(r[1]))}</div>`
     ).join('\n');
   }
-  const narrow = i => /^(#|ID|Date|Section|Status)$/i.test(head[i].trim());
+  const narrow = i => /^(#|ID|Date|Section)$/i.test(head[i].trim());
   const th = head.map((h, i) => `<th${narrow(i) ? ' class="nw"' : ''}>${inline(h)}</th>`).join('');
   const rows = t.rows.map(r =>
     `<tr>${r.map((c, i) => `<td${narrow(i) && i !== 1 ? ' class="nw"' : ''}>${inline(cell(c))}</td>`).join('')}</tr>`
