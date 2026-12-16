@@ -8,7 +8,9 @@
                           [--skip page,workbook,methodology]
 
    tables.json is today's export of the workbook, read by report-page/scripts/workbook_tables.py.
-   check-read.md is what /report-check read itself, written from templates/check-read.md.
+   check-read.md is what /report-check read itself, written from templates/check-read.md. A row whose "Found" starts
+   with "Nothing" is no finding; one that starts with "Not read" is counted as not read; every other row is a finding.
+   A data point whose "Possible?" in the plan is "not planned" is not followed and never counts as shown.
    --skip names the parts the plan's "Steps that apply" row skips; the skill reads that row, the script doesn't.
    A part that is skipped is not expected. A part that applies and is not given is listed as open.
 
@@ -70,7 +72,7 @@ const steps = basics['Steps that apply'] || '';
 const skip = (A.skip || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean), applies = w => !skip.includes(w);
 const asks = tableWith(sec(2), 'Ask').rows.map(r => ({ id: r[0], text: r[1] }));
 const sections = tableWith(sec(3), 'Section', 'Answers').rows.map(r => ({ id: r[0], name: r[1], all: /\ball\b/i.test(r[2]), answers: ids(r[2], 'A') }));
-const points = tableWith(sec(7), 'ID', 'Definition').rows.map(r => ({ id: r[0], secs: ids(r[1], 'S'), name: r[2], source: r[4] || '' }));
+const points = tableWith(sec(7), 'ID', 'Definition').rows.map(r => ({ id: r[0], secs: ids(r[1], 'S'), name: r[2], source: r[4] || '', planned: !/^(not planned|no)\b/i.test(r[5] || '') }));
 const sectionName = id => { const s = sections.find(x => x.id === id); return s ? id + ' ' + s.name : id; };
 if (!asks.length || !sections.length || !points.length) stop('the plan has no asks, no sections or no data points in the template\'s tables (sections 2, 3 and 7)');
 
@@ -111,6 +113,7 @@ const known = new Set(points.map(p => p.id));
 points.forEach(p => {
   const where = p.id + ' ' + p.name + (p.secs[0] ? ', ' + sectionName(p.secs[0]) : '');
   if (!p.secs.length || p.secs.some(s => !sections.some(x => x.id === s))) D('The data point names no section of the plan', where, 'The plan, through /report-plan');
+  if (!p.planned) return;
   if (W && !tablesOfPoint[p.id]) D('The data point has no table in the workbook', where, '/report-workbook adds the table');
   if (blocks && W && onPage(p.id) && tablesOfPoint[p.id] && !allChecked(p.id)) D('On the page, and its table is ' + statusOf(p.id) + ', not Checked', where, 'A person sets Checked, or stage 3 of /report-page leaves the block out');
   if (blocks && W && !onPage(p.id) && allChecked(p.id)) J((leftOut(p.id) ? 'Checked in the workbook, and its block is left out of the page' : 'Checked in the workbook, and no block of the page names it') + ': meant, or forgotten?', where);
@@ -120,7 +123,7 @@ if (blocks) blocks.forEach(b => b.points.filter(d => !known.has(d)).forEach(d =>
 sections.filter(s => !s.all && !points.some(p => p.secs.includes(s.id))).forEach(s => D('The section has no data point', sectionName(s.id), 'The plan, through /report-plan'));
 /* what waits, one line per section */
 sections.forEach(s => {
-  const wait = points.filter(p => p.secs.includes(s.id) && W && tablesOfPoint[p.id] && !allChecked(p.id));
+  const wait = points.filter(p => p.planned && p.secs.includes(s.id) && W && tablesOfPoint[p.id] && !allChecked(p.id) && !(blocks && onPage(p.id)));
   if (!wait.length) return;
   const src = [...new Set(wait.flatMap(p => tablesOfPoint[p.id].map(t => t.source)))].join('; '), st = [...new Set(wait.map(p => statusOf(p.id)))].join(', ');
   O('Not in this version: ' + wait.map(p => p.id).join(' ') + '. Tables ' + st + ', source ' + src, sectionName(s.id), /data team/i.test(src) ? 'Data team, then /report-data' : /client/i.test(src) ? 'Client' : 'Report maker, through /report-data');
@@ -130,7 +133,7 @@ const askRows = asks.map(a => {
   const ss = sections.filter(s => !s.all && s.answers.includes(a.id));
   if (!ss.length) D('No section answers the ask', a.id + ' ' + clip(a.text, 90), 'The plan, through /report-plan');
   const ps = points.filter(p => p.secs.some(s => ss.some(x => x.id === s)));
-  const state = p => !W ? 'listed' : !tablesOfPoint[p.id] ? 'no table' : blocks ? (onPage(p.id) ? (allChecked(p.id) ? 'shown' : 'shown, not checked') : 'not shown') : (allChecked(p.id) ? 'checked' : 'not checked');
+  const state = p => !p.planned ? 'not planned in the plan' : !W ? 'listed' : !tablesOfPoint[p.id] ? 'no table' : blocks ? (onPage(p.id) ? (allChecked(p.id) ? 'shown' : 'shown, not checked') : 'not shown') : (allChecked(p.id) ? 'checked' : 'not checked');
   const good = ps.filter(p => ['shown', 'checked', 'listed'].includes(state(p))), rest = ps.filter(p => !good.includes(p));
   return [a.id + ' ' + clip(a.text, 110), ss.map(s => s.id).join(' ') || '-', good.map(p => p.id).join(' ') || '-', rest.map(p => p.id + ' ' + p.name + ' (' + (state(p) === 'not shown' ? statusOf(p.id) : state(p)) + ')').join(' · ') || '-'];
 });
@@ -191,9 +194,11 @@ if (A.methodology) {
     if (w) J(w + ' words in the methodology that look like the name of a table, a column, a file or a tool', 'Methodology: its checker\'s lists, at the end');
   }
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-  const dm = read(A.methodology).match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})\b/m), written = dm && MONTHS.includes(dm[2].toLowerCase()) ? dm[3] + '-' + String(MONTHS.indexOf(dm[2].toLowerCase()) + 1).padStart(2, '0') + '-' + dm[1].padStart(2, '0') : '';
+  const top = read(A.methodology).split('\n').slice(0, 12).join('\n'), dm = top.match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})\b/m), iso = top.match(/^(\d{4}-\d{2}-\d{2})\b/m);
+  const written = dm && MONTHS.includes(dm[2].toLowerCase()) ? dm[3] + '-' + String(MONTHS.indexOf(dm[2].toLowerCase()) + 1).padStart(2, '0') + '-' + dm[1].padStart(2, '0') : iso ? iso[1] : '';
   const later = W && written ? Object.values(W.tables).filter(t => t.status === 'Checked' && /^\d{4}-\d{2}-\d{2}/.test(String(t.filled_on || '')) && String(t.filled_on).slice(0, 10) > written) : [];
   if (later.length) D('The methodology is dated ' + written + ', and these checked tables were filled after it: ' + later.map(t => t.table + ' (' + String(t.filled_on).slice(0, 10) + ')').join(' · '), 'Methodology, date line', '/report-methodology writes those sections again from the workbook');
+  if (W) C('The methodology\'s date against the days the checked tables were filled', written ? 'methodology ' + written + ': ' + (later.length ? later.length + ' tables filled after it' : 'no checked table was filled after it') : 'not compared: no date was read under the methodology\'s title');
   C('The methodology against the plan and today\'s workbook (methodology checker)', r.code === 0 ? clip(counts, 240) : 'it stops');
   /* the short version is read from the text itself, so this still runs when the checker stops */
   const text = read(A.methodology).replace(/<!--[\s\S]*?-->/g, ''), at = text.search(/^## On the page\s*$/m), shortRows = at < 0 ? null : tableWith(text.slice(at), 'Term', 'On the page').rows.map(x => [x[0], x[1]]);
@@ -209,15 +214,16 @@ if (REPORT) {
 
 /* ---------- what the skill read, and what is left for the person ---------- */
 let readRows = [], personRows = [], notRead = 0;
+const unread = f => !f || /^\[.*\]$/.test(f) || /^not read\b/i.test(f);
 if (A.read) {
   const t = read(A.read), r = tableWith(t, 'Read', 'Found'), p = tableWith(t, 'Check', 'Done');
   readRows = r.rows.map(x => [x[0], x[1], x[col(r, 'Found')], x[col(r, 'Who')] || '']);
-  notRead = readRows.filter(x => !x[2] || /^\[.*\]$/.test(x[2])).length;
+  notRead = readRows.filter(x => unread(x[2])).length;
   personRows = p.rows.map(x => [x[0], x[1] || '']);
 }
-const found = readRows.filter(x => x[2] && !/^\[.*\]$/.test(x[2]) && !/^(nothing|none|no difference|-)\b/i.test(x[2]));
+const found = readRows.filter(x => !unread(x[2]) && !/^(nothing|none|no difference|-)/i.test(x[2]));
 C('Read by the skill (templates/check-read.md)', A.read ? readRows.length + ' rows: ' + found.length + ' with a finding' + (notRead ? ', ' + notRead + ' not read' : '') : 'not done: no check-read.md was given');
-C('The numbers against the database', 'Not part of this check. /report-data checks them when it fills the workbook; a person set each table to Checked');
+C('The numbers against the database', 'Not part of this check. /report-data checks them when it fills the workbook. The export doesn\'t say who set a table to Checked');
 C('How the page and the doc look, and whether the links and the password work', 'For the person: section 6');
 
 /* ---------- the list ---------- */
@@ -226,9 +232,9 @@ const given = [['plan', A.plan], ['data plan', A['data-plan']], ['workbook expor
 const numbered = rows => rows.map((r, i) => [String(i + 1), ...r]);
 const parts = [
   { h: '1. Doesn\'t agree', p: 'Two files say different things, or a rule of the process is not met. Each is settled or decided by a person before the report goes out.', head: ['#', 'What', 'Where', 'Settled by'], rows: numbered(differs), none: 'Nothing found.' },
-  { h: '2. Each ask, followed through', p: 'What the client asked, the sections that answer it, and where its data points are today.' + (blocks ? ' "Shown" means on the page from a table a person set to Checked.' : ''), head: ['Ask', 'Sections', blocks ? 'Shown' : 'Checked', blocks ? 'Not shown (status of the table)' : 'Not checked'], rows: askRows },
+  { h: '2. Each ask, followed through', p: 'What the client asked, the sections that answer it, and where its data points are today.' + (blocks ? ' "Shown" means on the page, from a table set to Checked.' : applies('page') ? ' No page was read, so no ask is shown yet: the columns say only where the workbook stands.' : ''), head: ['Ask', 'Sections', blocks ? 'Shown' : 'Checked in the workbook', blocks ? 'Not shown (status of the table)' : 'Not checked'], rows: askRows },
   { h: '3. Still open', p: 'Waiting for an answer, a file or a decision.', head: ['#', 'What', 'Where', 'Who can settle'], rows: numbered(open), none: 'Nothing found.' },
-  { h: 'Open lines on the workbook\'s first tab', sub: true, p: 'Each one is said in the methodology\'s limitations, or is settled first.', head: ['#', 'Line', 'Data points, date'], rows: numbered(openLines), skip: !openLines.length },
+  { h: 'Open lines on the workbook\'s first tab', sub: true, p: 'Each one is said in the methodology\'s limitations, or is settled first.', head: ['#', 'Line', 'Topic, date'], rows: numbered(openLines), skip: !openLines.length },
   { h: '4. To judge', p: 'The check can\'t tell whether these are meant.', head: ['#', 'What', 'Where'], rows: numbered(judge), none: 'Nothing found.' },
   { h: '5. Read by the skill', p: 'What no script can compare. Read by /report-check, one row each.', head: ['What was read', 'Against', 'Found', 'Who can settle'], rows: readRows, none: 'Not done: no check-read.md was given.' },
   { h: '6. For the person, before it goes out', p: 'What only a person can do. The skill leaves the second column empty.', head: ['Check', 'Done by, when'], rows: personRows, none: 'Not listed: no check-read.md was given.' },

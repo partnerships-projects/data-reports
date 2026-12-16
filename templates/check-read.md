@@ -6,7 +6,7 @@
 
 ## Read by the skill
 
-<!-- One row per thing read. "Found" is "Nothing", or what differs and where, in one sentence per finding. A row that doesn't fit this report is deleted (no page: no header row). A row is added for anything else the client said that shapes the work. -->
+<!-- One row per thing read. "Found" starts with "Nothing" when nothing differs, and with "Not read:" and the reason when the part isn't there yet (no page, no methodology). The script counts every other row as a finding. A finding says what differs and where, in one or two sentences; a second finding gets a row of its own. A row is deleted only when the report will never have that part. A row is added for anything else that was read and doesn't agree. -->
 
 | What was read | Against | Found | Who can settle |
 |---|---|---|---|
