@@ -66,6 +66,7 @@ Works on the approved page of stage 2 and on the workbook. Also reads the plan.
 ### After the OK of stage 3
 
 - Save the page's files and `make_data.js` in the report's repo. `tables.json` and the export are scratch files and stay out of git.
+- The page the client approved on sample data stays in the report's repo as `approved-page/`. `make_data.js` and /report-check read it.
 - Put the page on the report's Vercel project behind a password. No way to set one: say so and stop.
 - The person sends the link to the client. The skill doesn't.
 - A number changes: the workbook first, through /report-data and the person's Checked, then steps 2 to 9 again. `data.js` is never edited by hand.

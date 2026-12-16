@@ -28,7 +28,7 @@ Side area, not deliverability: don't mix it with other projects.
 | 4 | /report-data | The workbook filled with checked numbers | built 2026-12-15. Run twice by fresh sessions on a practice database of made-up posts on 2026-12-15. The fixes from the second run are not run by a fresh session yet. Not run on the real database yet |
 | 5 | /report-page | The page refilled from the workbook | built 2026-12-15 as stage 3 of /report-page. Run twice by fresh sessions on made-up pages and workbooks on 2026-12-15. The fixes from those runs are not run by a fresh session yet |
 | 6 | /report-methodology | The methodology doc and the short version on the page | built 2026-12-16. Run twice by fresh sessions on made-up reports on 2026-12-16. Upload to Drive as a Google Doc tested once. The fixes from those runs are not run by a fresh session yet |
-| 7 | /report-check | A list of gaps and mismatches for a person to judge | not built |
+| 7 | /report-check | A list of gaps and mismatches for a person to judge | built 2026-12-16. Tried by hand on a made-up report. Not run by a fresh session yet |
 
 Kinds of job covered: insight reports (several questions about a topic) and brand mentions by tier.
 List pulls, demos and feeds are recognised by /report-plan, which says which steps to skip.
