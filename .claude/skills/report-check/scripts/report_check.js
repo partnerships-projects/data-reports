@@ -180,7 +180,6 @@ if (A.page && A.approved && W) {
     .forEach(([k, text]) => { const n = num(counts, k); if (n) J(n + ' ' + text, 'Page: the page checker\'s lists, at the end'); });
   C('The page against today\'s workbook (page checker)', r.code === 0 ? clip(counts, 220) : 'it stops');
 } else if (A.page) O('The page checker did not run: it needs the approved page on sample data and today\'s export', 'The approved page folder', 'Report maker');
-let madeAbout = null;
 if (A.methodology) {
   const filesOnly = !applies('page'), mo = path.join(A.out, 'methodology');
   if (!A['data-plan']) stop('--methodology needs --data-plan');
@@ -190,14 +189,15 @@ if (A.methodology) {
     const n = (counts.match(/to judge (\d+)/) || [0, 0])[1], w = num(counts, 'words to judge');
     if (+n) J(n + ' numbers in the methodology that no checked table, plan or data plan holds', 'Methodology: its checker\'s lists, at the end');
     if (w) J(w + ' words in the methodology that look like the name of a table, a column, a file or a tool', 'Methodology: its checker\'s lists, at the end');
-    if (!filesOnly) madeAbout = JSON.parse(read(path.join(mo, 'about.json'))).rows;
   }
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const dm = read(A.methodology).match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})\b/m), written = dm && MONTHS.includes(dm[2].toLowerCase()) ? dm[3] + '-' + String(MONTHS.indexOf(dm[2].toLowerCase()) + 1).padStart(2, '0') + '-' + dm[1].padStart(2, '0') : '';
   const later = W && written ? Object.values(W.tables).filter(t => t.status === 'Checked' && /^\d{4}-\d{2}-\d{2}/.test(String(t.filled_on || '')) && String(t.filled_on).slice(0, 10) > written) : [];
   if (later.length) D('The methodology is dated ' + written + ', and these checked tables were filled after it: ' + later.map(t => t.table + ' (' + String(t.filled_on).slice(0, 10) + ')').join(' · '), 'Methodology, date line', '/report-methodology writes those sections again from the workbook');
   C('The methodology against the plan and today\'s workbook (methodology checker)', r.code === 0 ? clip(counts, 240) : 'it stops');
-  if (madeAbout && about) { const d = rowsDiffer(about, madeAbout); if (d.length) D('about.json is older than the methodology (first: about.json, second: the methodology as it reads now): ' + d.join(' · '), 'about.json', '/report-methodology, then stage 3 of /report-page from step 5'); C('about.json against the methodology as it reads now', d.length ? d.length + ' rows differ' : 'the same'); }
+  /* the short version is read from the text itself, so this still runs when the checker stops */
+  const text = read(A.methodology).replace(/<!--[\s\S]*?-->/g, ''), at = text.search(/^## On the page\s*$/m), shortRows = at < 0 ? null : tableWith(text.slice(at), 'Term', 'On the page').rows.map(x => [x[0], x[1]]);
+  if (shortRows && about) { const d = rowsDiffer(about, shortRows); if (d.length) D('about.json is older than the methodology (first: about.json, second: the methodology as it reads now): ' + d.join(' · '), 'about.json', '/report-methodology, then stage 3 of /report-page from step 5'); C('about.json against the methodology as it reads now', d.length ? d.length + ' rows differ' : 'the same'); }
 } else if (applies('methodology')) O('The methodology was not given to the check, so it was not read', 'methodology.md', 'Report maker, through /report-methodology');
 
 /* ---------- names of tables, columns and tools on the page ---------- */
