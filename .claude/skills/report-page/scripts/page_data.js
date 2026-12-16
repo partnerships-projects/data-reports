@@ -1,14 +1,14 @@
 /* Helpers for a report's make_data.js, the script that refills the page's data.js from the workbook.
 
    const { loadData, workbook, short, commas, pct, write } = require('[path]/page_data.js');
-   const D = loadData('page/data.js');            // the approved page's data, as an object
+   const D = loadData('approved-page/data.js');   // the approved page's data, as an object: never the new page's own
    const W = workbook('tables.json');             // made by workbook_tables.py
    const rows = W.rows('T_D4');                   // one object per row, keyed by the table's headings
    D.perMonth.sets['instagram|posts'].values = rows.map(r => r['Instagram posts']);
    write('page/data.js', D, 'Filled from the workbook on 2026-12-15.');
 
    W.rows() stops when the table is not set to Checked: the page takes numbers from checked tables only.
-   No number is typed in make_data.js: every one comes from W. */
+   No figure of the report is typed in make_data.js: every one comes from W. */
 const fs = require('fs');
 const vm = require('vm');
 
@@ -47,7 +47,7 @@ function short(n) {
   for (const [lim, div, s] of [[1e9, 1e9, 'B'], [1e6, 1e6, 'M'], [1e3, 1e3, 'K']]) {
     if (a >= lim) {
       const v = n / div;
-      return (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, '') + s;
+      return (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + s;
     }
   }
   return String(Math.round(n));

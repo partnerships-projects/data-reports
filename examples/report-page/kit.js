@@ -239,6 +239,12 @@ window.KIT = (function () {
     return fl;
   }
 
+  /* shares the workbook holds, written as they are: one decimal for all of them when one has a decimal */
+  function given(v, dec) {
+    if (dec == null) dec = v.some(function (x) { return x % 1; });
+    return v.map(function (x) { return dec ? Number(x).toFixed(1) : String(x); });
+  }
+
   /* ---------- 1 header and scope ---------- */
   /* d: {eyebrow, title, lede, chips: [{v, l}], nav: [{href, label}]}. eyebrow: the handwritten label. lede: one scope sentence.
      chips: three headline numbers; platforms that are never added together get a number each. nav: the jump links, optional */
@@ -544,11 +550,12 @@ window.KIT = (function () {
   };
 
   /* ---------- 10 tier rules ---------- */
-  /* d: {title, unit, steps: [{name, color, n, q, eg}]}. The steps in the order the checks run; the last one is what is left (organic).
+  /* d: {title, unit, steps: [{name, color, n, s, q, eg}]}. The steps in the order the checks run; the last one is what is left (organic).
      n: how many got this tier, q: the check as a question, eg: an example of what fires it. unit: "posts" unless said ("brand posts", "mentions").
-     The shares are whole percentages that add up to 100, as in kind 27. One set of numbers: per platform, put it inside K.tabs */
+     The shares are whole percentages that add up to 100, as in kind 27. s on every step: the share as the workbook holds it, shown as it is.
+     One set of numbers: per platform, put it inside K.tabs */
   K.tierRules = function (host, d) {
-    var total = d.steps.reduce(function (a, s) { return a + s.n; }, 0), c = card(host, d.title), left = total, n = d.steps.length, unit = d.unit || 'posts', sh = whole(d.steps.map(function (s) { return s.n; }));
+    var total = d.steps.reduce(function (a, s) { return a + s.n; }, 0), c = card(host, d.title), left = total, n = d.steps.length, unit = d.unit || 'posts', sh = d.steps.every(function (s) { return s.s != null; }) ? given(d.steps.map(function (s) { return s.s; })) : whole(d.steps.map(function (s) { return s.n; }));
     el('h3', null, c, 'How ' + f0(total) + ' ' + unit + ' split into ' + n + ' tiers');
     tall(c, d.steps.map(function (s, i) { return { name: s.name, v: s.n, color: s.color, dark: i === n - 1, tip: 'of all ' + unit, show: sh[i] + '%' }; }), true);
     var box = el('div', { class: 'steps' }, c);
@@ -654,7 +661,7 @@ window.KIT = (function () {
 
   u.el = el; u.sv = sv; u.tok = tok; u.cv = cv; u.f0 = f0; u.fk = fk; u.pc = pc; u.ticks = ticks; u.rng = rng; u.colPath = colPath; u.rich = rich;
   u.showTip = showTip; u.hideTip = hideTip; u.hov = hov; u.seg = seg; u.ctl = ctl; u.pick = pick; u.legend = legend; u.tableView = tableView; u.spark = spark; u.person = person;
-  u.card = card; u.subH = subH; u.tall = tall; u.capture = capture; u.whole = whole; u.barList = barList; u.columns = columns; u.table = table; u.responsive = responsive;
+  u.card = card; u.subH = subH; u.tall = tall; u.capture = capture; u.whole = whole; u.given = given; u.barList = barList; u.columns = columns; u.table = table; u.responsive = responsive;
   K.u = u;
   return K;
 })();
@@ -664,7 +671,7 @@ window.KIT = (function () {
   'use strict';
   var u = K.u, el = u.el, sv = u.sv, tok = u.tok, cv = u.cv, f0 = u.f0, fk = u.fk, pc = u.pc, ticks = u.ticks, rng = u.rng, colPath = u.colPath, rich = u.rich,
     showTip = u.showTip, hideTip = u.hideTip, hov = u.hov, seg = u.seg, ctl = u.ctl, pick = u.pick, legend = u.legend, tableView = u.tableView, spark = u.spark, person = u.person,
-    card = u.card, subH = u.subH, barList = u.barList, columns = u.columns, table = u.table, responsive = u.responsive;
+    card = u.card, subH = u.subH, barList = u.barList, columns = u.columns, table = u.table, responsive = u.responsive, given = u.given;
   var PC = { Instagram: '--ig', TikTok: '--tt', YouTube: '--yt' }, TC = { Paid: '--t0', Campaign: '--t1', Likely: '--t2', Organic: '--t3' };
   var Q = ['--q0', '--q1', '--q2', '--q3', '--q4'];
   function platPill(parent, p) { var x = el('span', { class: 'pill' }, parent); el('i', { class: 'sw dot' }, x).style.background = cv(PC[p]); x.appendChild(document.createTextNode(p)); return x; }
@@ -1231,7 +1238,8 @@ window.KIT = (function () {
 
   /* ---------- 27 tier split by name ---------- */
   /* one bar per brand, split into the four tiers, with every share written out next to it so no number is ever hidden.
-     d: {title, note, unit, groupLabel, groups: [{name, n, rows: [{name, n, all, v: [paid, campaign, likely, organic]}]}], foot}
+     d: {title, note, unit, groupLabel, groups: [{name, n, rows: [{name, n, all, v: [paid, campaign, likely, organic], s}]}], foot}
+     s: the row's four shares as the workbook holds them, shown as they are. Without s the page works out whole percentages that add up to 100
      more than one group (the platforms) gets chips to switch between them. all: true marks the row for all names together */
   K.tierByName = function (host, d) {
     var tiers = d.tiers || Object.keys(TC).map(function (k) { return { name: k, color: TC[k] }; }), unit = d.unit || 'posts', cur = 0;
@@ -1248,11 +1256,11 @@ window.KIT = (function () {
     }
     function draw() {
       body.replaceChildren();
-      var g = d.groups[cur], hd = el('div', { class: 'r hd' }, body);
+      var g = d.groups[cur], hd = el('div', { class: 'r hd' }, body), dec = g.rows.some(function (r) { return r.s && r.s.some(function (x) { return x % 1; }); });
       el('span', null, hd, g.n || ''); el('span', null, hd);
       tiers.forEach(function (t) { var s = el('span', { class: 'th' }, hd); el('i', { class: 'sw' }, s).style.background = cv(t.color); s.appendChild(document.createTextNode(t.name)); });
       g.rows.forEach(function (r) {
-        var sh = shares(r.v), x = el('div', { class: 'r' + (r.all ? ' all' : '') }, body), nm = el('div', { class: 'n' }, x, r.name);
+        var sh = r.s ? given(r.s, dec) : shares(r.v), x = el('div', { class: 'r' + (r.all ? ' all' : '') }, body), nm = el('div', { class: 'n' }, x, r.name);
         el('small', null, nm, f0(r.n != null ? r.n : r.v.reduce(add, 0)) + ' ' + unit);
         var bar = el('div', { class: 'tbar', role: 'img' }, x);
         bar.setAttribute('aria-label', r.name + ': ' + tiers.map(function (t, i) { return t.name + ' ' + sh[i] + '%'; }).join(', '));

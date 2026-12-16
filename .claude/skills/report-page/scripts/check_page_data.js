@@ -6,7 +6,9 @@
      1. Its tables are set to Checked in the workbook.
      2. Its entry in data.js has the same shape as on the approved page, so the page still draws.
      3. Every number in it is in one of its tables (rounded as the page writes it), or in their base or note.
-     4. Nothing is left over from the sample data.
+     4. Nothing is left over from the sample data. A text the block's tables hold is never a leftover.
+   "About this report" has no table: its texts with a number that read the same as on the sample page are listed.
+   A column of a checked table is listed when fewer than half of its numbers are in the blocks that use the table.
    It prints one line per block, then what a person has to judge. It changes nothing. */
 const fs = require('fs');
 const path = require('path');
@@ -27,13 +29,16 @@ const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
 const MULT = { K: 1e3, M: 1e6, B: 1e9 };
 
 /* The numbers written in a text: [{v, tol, pct}], dates and years left out. */
-function tokens(s) {
-  const t = String(s).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
+function tokens(s, noRanges) {
+  let t = String(s).replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
     .replace(new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+' + MONTH + '\\b(?:\\s+\\d{4})?', 'g'), ' ')
     .replace(new RegExp('\\b' + MONTH + '\\s+\\d{1,2}\\b(?:,?\\s+\\d{4})?', 'g'), ' ')
     .replace(new RegExp('\\b' + MONTH + '\\s+\\d{4}\\b', 'g'), ' ');
+  if (noRanges) t = t.replace(/\b(?:under|over|below|above|up to|at least)\s+\d[\d,.]*\s?[KMB]?\b/gi, ' ')
+    .replace(/\b\d[\d,.]*\s?[KMB]?\s*(?:to|–|—|-)\s*\d[\d,.]*\s?[KMB]?\b/gi, ' ')
+    .replace(/\b\d[\d,.]*\s?[KMB]?\s*(?:and over|and more|and up|or more)\b/gi, ' ');
   const out = [];
-  for (const m of t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s?([KMB])?\b(\s?%)?/g)) {
+  for (const m of t.matchAll(/(?<![A-Za-z0-9_.@#])(\d[\d,]*(?:\.\d+)?)\s?([KMB])?\b(\s?%)?/g)) {
     const raw = m[1].replace(/,/g, '');
     if (!m[2] && !m[3] && /^(19|20)\d\d$/.test(raw) && !m[1].includes(',')) continue;   // a year
     const d = (raw.split('.')[1] || '').length, mult = MULT[m[2]] || 1;
@@ -98,11 +103,15 @@ const tablesFor = b => {
 };
 
 let stops = 0;
-const judge = [], left = [], shapes = [];
+const judge = [], left = [], shapes = [], aboutSame = [];
 console.log('block                      tables                                   numbers  in the workbook  left from sample  not in the workbook');
 for (const b of newBlocks) {
   const names = tablesFor(b), label = (b.src || b.kind).padEnd(26);
-  if (b.kind === 'method') { console.log(label + ' written from the plan and the methodology: not checked here'); continue; }
+  if (b.kind === 'method') {
+    const same = b.src in newD && b.src in oldD ? leaves(newD[b.src], [b.src], []).filter(([p, v]) => typeof v === 'string' && tokens(v).length && at(oldD, p) === v) : [];
+    same.forEach(([p, v]) => aboutSame.push(p.join('.') + ' = ' + JSON.stringify(v.length > 90 ? v.slice(0, 90) + '…' : v)));
+    console.log(label + ' written from the plan: no table. Texts with a number that read as on the sample page: ' + same.length); continue;
+  }
   if (!names.length) { console.log(label + ' NO TABLE in the workbook for ' + (b.points.join(' ') || 'this block')); stops++; continue; }
   const notReady = names.filter(n => !['Checked', 'Not available'].includes(W.tables[n].status));
   const checked = names.filter(n => W.tables[n].status === 'Checked');
@@ -117,7 +126,7 @@ for (const b of newBlocks) {
   let n = 0, ok = 0, lo = 0, nw = 0;
   for (const [p, v] of leaves(newD[b.src], [b.src], [])) {
     if (SETTINGS.has(String(p[p.length - 1]))) continue;
-    if (typeof v === 'string' && /@example\./.test(v)) { left.push(p.join('.') + ' = ' + JSON.stringify(v)); lo++; n++; continue; }
+    if (typeof v === 'string' && /@example\./.test(v) && !P.texts.has(v.trim()) && !P.texts.has(v.trim().replace(/^@/, ''))) { left.push(p.join('.') + ' = ' + JSON.stringify(v)); lo++; n++; continue; }
     if (typeof v !== 'number' && !(typeof v === 'string' && /\d/.test(v) && tokens(v).length)) continue;
     n++;
     if (traced(v, P)) { ok++; continue; }
@@ -128,16 +137,18 @@ for (const b of newBlocks) {
   console.log(label + ' ' + checked.join(' ').padEnd(40) + ' ' + String(n).padStart(7) + ' ' + String(ok).padStart(16) + ' ' + String(lo).padStart(17) + ' ' + String(nw).padStart(20) + (sh.length ? '   shape differs' : ''));
 }
 const shown = newBlocks.filter(b => b.kind !== 'method' && b.src in newD);
-const pageToks = [];
-shown.forEach(b => leaves(newD[b.src], [b.src], []).forEach(([p, v]) => {
-  if (typeof v === 'number') pageToks.push(numTok(v)); else if (typeof v === 'string') tokens(v).forEach(t => pageToks.push(t));
-}));
+const labels = new Set(Object.values(W.tables).flatMap(t => t.header.concat(...t.rows)).filter(c => typeof c === 'string').map(c => c.trim()));
 const unused = [];
 for (const n of [...new Set(shown.flatMap(b => tablesFor(b)))].filter(n => W.tables[n].status === 'Checked')) {
-  const t = W.tables[n], cols = [];
+  const t = W.tables[n], cols = [], toks = [];
+  shown.filter(b => tablesFor(b).includes(n)).forEach(b => leaves(newD[b.src], [b.src], []).forEach(([p, v]) => {
+    if (typeof v === 'number') toks.push(numTok(v));
+    else if (typeof v === 'string' && !labels.has(v.trim())) tokens(v, true).forEach(k => toks.push(k));   // a label of the workbook, such as "1K to 10K", is not a number
+  }));
   t.header.forEach((h, ci) => {
     const cells = t.rows.map(r => r[ci]).filter(c => typeof c === 'number');
-    if (cells.length && !cells.some(c => pageToks.some(k => Math.abs(c - k.v) <= k.tol || (k.pct && Math.abs(c * 100 - k.v) <= k.tol)))) cols.push(h);
+    const on = cells.filter(c => toks.some(k => Math.abs(c - k.v) <= k.tol || (k.pct && Math.abs(c * 100 - k.v) <= k.tol))).length;
+    if (cells.length && on * 2 < cells.length) cols.push(h + ' (' + on + ' of ' + cells.length + ' on the page)');
   });
   if (cols.length) unused.push(n + ' (' + t.table + '): ' + cols.join(' · '));
 }
@@ -156,7 +167,7 @@ shown.forEach(b => leaves(newD[b.src], [b.src], []).forEach(([p, v]) => {
 }));
 const gone = oldBlocks.filter(o => !newBlocks.some(b => b.src === o.src && b.kind === o.kind));
 const page = [];
-if (/sample data/i.test(newHtml.replace(/<script[\s\S]*?<\/script>/g, ''))) page.push('the page still says "sample data" (the tag at the top, the title or the description)');
+if (/sample data|made[- ]up/i.test(newHtml.replace(/<script[\s\S]*?<\/script>/g, ''))) page.push('the page still says "sample data" or "made up" (the tag at the top, the title or the description)');
 if (/showKinds\s*=\s*true/.test(newHtml)) page.push('the numbered tags above each block are still on (KIT.showKinds)');
 const ex = leaves(newD, [], []).filter(([p, v]) => typeof v === 'string' && /@example\./.test(v) && !newBlocks.some(b => b.src === p[0]));
 
@@ -166,7 +177,8 @@ list('Shape differs from the approved page: open these blocks and see that they 
 list('Left over from the sample data', left);
 list('Numbers that are not in the block\'s tables: typed by hand, worked out, or from another table. A person judges each', judge);
 list('A name from the sample data that the workbook does not hold: a fixed label of the block, or a leftover', names);
-list('Columns of checked tables that no block shows: meant, or a figure the page works out its own way', unused);
+list('Columns of checked tables with fewer than half of their numbers in the blocks that use them: meant, or a figure the page works out its own way', unused);
+list('"About this report": texts with a number that read the same as on the sample page. A threshold or a date of the plan stays; an example number does not', aboutSame);
 list('Blocks of the approved page that are not on this page', gone.map(g => g.src + ' (' + (g.points.join(' ') || g.kind) + ')'));
 list('The page itself', page);
 list('Sample names in entries no block uses', ex.map(([p, v]) => p.join('.') + ' = ' + JSON.stringify(v)));
