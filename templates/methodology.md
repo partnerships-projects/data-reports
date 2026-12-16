@@ -1,6 +1,6 @@
 <!-- Notes inside these marks are for the writer. They never appear in a methodology. -->
 <!-- This file tells a reader outside the team how the report's numbers were selected, classified and counted. Every rule comes from the plan, every exact value from the data plan, every number from a workbook table a person set to Checked. -->
-<!-- Plain words: "our database", never the name of a table, a column, a file or a tool. A model's name stays. No client contact names. -->
+<!-- Plain words: "our database", never the name of a table, a column, a file or a tool. A model's name stays. No client contact names. Dates are written out: 16 December 2026. -->
 
 # [Report title]: methodology
 
@@ -44,7 +44,7 @@
 
 ## Limitations
 
-<!-- One bullet for each thing the reader should keep in mind when using a number. From the workbook's "Still open" lines, the notes on its tables and the plan's assumptions. Say what it means for the number, not how it happened inside our systems. -->
+<!-- One bullet for each thing the reader should keep in mind when using a number. From the workbook's "Still open" lines, the notes on its tables, the plan's assumptions and what it marks as only partly possible, and the data plan's notes and checks. One bullet says what is not in this version yet. Say what it means for the number, not how it happened inside our systems. -->
 
 ## Appendix: every hashtag, account and word used
 

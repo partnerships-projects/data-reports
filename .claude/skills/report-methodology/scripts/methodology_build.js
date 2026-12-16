@@ -14,8 +14,10 @@
      3. Every row of the short version says which section it shortens.
      4. Every number in the text is in a table a person set to Checked, or in the plan or the data plan.
         A number that is only in a table that is not Checked stops it.
-   It lists what a person has to judge: numbers it could not find, words that look like the name of a table, a column,
-   a file or a tool, the workbook's open lines and the definitions the workbook says differ from the plan.
+   It lists what a person has to judge: numbers it could not find, numbers found only in the plan or the data plan,
+   square brackets that are not the template's, words that look like the name of a table, a column, a file or a tool,
+   the workbook's open lines, and the terms its About tab words differently from the plan.
+   A number passes when its value is in a checked table: the script does not know which label it stands next to.
 
    When nothing stops it, it writes into the out folder:
      methodology.html    the text as a page, for the Google Doc
@@ -86,11 +88,17 @@ const list = (titleLine, items, max = 40) => { if (items.length) lists.push([tit
 if (!title) stops.push('no title: the first line is "# [Report title]: methodology"');
 for (const [re, name] of [[/^scope and data$/i, 'Scope and data'], [/^limitations$/i, 'Limitations']].concat(filesOnly ? [[/^what is in the files$/i, 'What is in the files']] : [[/^what counts as /i, 'What counts as a [topic] post'], [/^appendix/i, 'Appendix']]))
   if (!docSections.some(s => re.test(s.name))) stops.push('the section "' + name + '" is missing');
-const holes = [];
+const BRACKET = /\[([A-Za-z][^\]\n]{1,60})\](?!\()/g;
+const templateFile = path.join(__dirname, '..', '..', '..', '..', 'templates', 'methodology.md');
+const ofTemplate = new Set(fs.existsSync(templateFile) ? [...read(templateFile).matchAll(BRACKET)].map(m => m[1]) : []);
+const otherBrackets = [];
 docBlocks.concat(...sections.filter(s => s.tail).map(s => s.blocks)).forEach(b => textOf(b).forEach(x => {
-  for (const m of String(x).matchAll(/\[([A-Za-z][^\]\n]{1,60})\](?!\()/g)) holes.push('[' + m[1] + ']  in: ' + String(x).slice(0, 70));
+  for (const m of String(x).matchAll(BRACKET)) {
+    const line = '[' + m[1] + ']  in: ' + String(x).slice(0, 70);
+    if (ofTemplate.has(m[1])) stops.push('a placeholder of the template is left: ' + line); else otherBrackets.push(line);
+  }
 }));
-holes.forEach(h => stops.push('a placeholder of the template is left: ' + h));
+list('Square brackets that are not the template\'s: an exact value such as "code [WORD] for" stays; a label nobody filled in, such as [brand 1], does not', otherBrackets);
 
 /* ---------- 2. every definition of the plan has its place ---------- */
 function planTerms() {
@@ -150,19 +158,21 @@ const checked = poolOf([].concat(...all.filter(([, t]) => t.status === 'Checked'
 const notChecked = all.filter(([, t]) => t.status !== 'Checked').map(([n, t]) => [n, poolOf(tableValues(t))]);
 const fromPlans = poolOf([plan, dataPlan]);
 const hit = (pool, k) => pool.some(c => Math.abs(c - k.v) <= k.tol || (k.pct && Math.abs(c * 100 - k.v) <= k.tol));
-const count = { all: 0, checked: 0, plans: 0 }, judge = [];
+const count = { all: 0, checked: 0, plans: 0 }, judge = [], plansOnly = [];
 const trace = (text, place) => tokens(text).forEach(k => {
   count.all++;
   if (hit(checked, k)) { count.checked++; return; }
-  if (hit(fromPlans, k)) { count.plans++; return; }
-  const only = notChecked.filter(([, p]) => hit(p, k)).map(([n]) => n);
   const line = '"' + k.text + '"  ' + place + ': ' + String(text).replace(/\s+/g, ' ').slice(0, 80);
+  if (hit(fromPlans, k)) { count.plans++; plansOnly.push(line); return; }
+  const only = notChecked.filter(([, p]) => hit(p, k)).map(([n]) => n);
   if (only.length) stops.push('a number from a table that is not Checked (' + only.join(', ') + '): ' + line); else judge.push(line);
 });
 docSections.forEach(s => s.blocks.forEach(b => textOf(b).forEach(x => trace(x, s.name))));
-docBlocks.filter(b => b.t !== 'h').slice(0, docBlocks.findIndex(b => b.t === 'h' && b.level === 2) < 0 ? 0 : docBlocks.findIndex(b => b.t === 'h' && b.level === 2)).forEach(b => textOf(b).forEach(x => trace(x, 'the opening')));
+const firstH2 = docBlocks.findIndex(b => b.t === 'h' && b.level === 2);
+docBlocks.slice(0, firstH2 < 0 ? 0 : firstH2).filter(b => b.t !== 'h').forEach(b => textOf(b).forEach(x => trace(x, 'the opening')));
 if (!filesOnly) pageRows.forEach(r => trace(r[1] || '', 'On the page, ' + r[0]));
 list('Numbers that are in no checked table, nor in the plan or the data plan: typed, worked out here, or wrong. A person judges each', judge);
+list('Numbers found only in the plan or the data plan, not in a checked table. A threshold or a count of what a rule left out belongs there; a figure of the report does not', plansOnly, 60);
 
 /* ---------- words the reader doesn't need ---------- */
 const tool = [];
@@ -177,6 +187,13 @@ list('Words that look like the name of a table, a column, a file or a tool. The 
 /* ---------- what the workbook still says ---------- */
 list('Still open on the workbook\'s first tab: each one is under Limitations, or is settled first', (W.open || []).map(r => r.filter(c => c != null).join(' · ').slice(0, 200)));
 list('The workbook\'s About tab says these differ from the plan: the plan is brought in line first', (W.about || []).filter(r => r[2] != null && String(r[2]).trim()).map(r => r[0] + ': ' + String(r[2]).slice(0, 160)));
+const norm = s => String(s == null ? '' : s).replace(/`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const aboutRows = (W.about || []).filter(r => r[0]), stale = [];
+if (terms && aboutRows.length) {
+  terms.forEach(t => { const r = aboutRows.find(a => same(String(a[0]), t[0])); if (!r) stale.push(t[0] + ': not on the About tab'); else if (norm(r[1]) !== norm(t[1])) stale.push(t[0] + ': worded differently'); });
+  aboutRows.filter(a => !terms.some(t => same(t[0], String(a[0])))).forEach(a => stale.push(a[0] + ': on the About tab, not in the plan'));
+}
+list('The workbook\'s About tab doesn\'t read as the plan\'s Definitions for these terms. The text follows the plan; the tab is brought in line by /report-workbook', stale);
 
 /* ---------- print ---------- */
 const words = docBlocks.reduce((n, b) => n + textOf(b).join(' ').split(/\s+/).filter(Boolean).length, 0);
