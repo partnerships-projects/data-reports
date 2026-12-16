@@ -53,6 +53,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | Open point | Since | Notes |
 |---|---|---|
 | Boris reviews /report-plan and the look of the plan's PDF. Until then both may change | 2026-12-10 | Left for later by Dona on 2026-12-10. It doesn't block /report-page. To ask him then: what he asks before a report starts that the plan misses; which paid-tier version is standard, and which fields and word lists mark a post as paid; whether the places things live are OK (Vercel account, Drive folder, methodology as a Google Doc); the page code of the sports league report (`build.py`, `filled.py`, no data files); how past pages were given a password (Vercel's own password needs a paid plan) |
+| Laptop access to ClickHouse. When Dona has it: the first run of /report-data on the real database, and spot-check queries for /report-check (left out of its first version) | 2026-12-16 | Dona will say when access is ready. Until then /report-data is tested on a practice database only |
 
 ## Decisions
 
