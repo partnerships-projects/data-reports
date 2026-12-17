@@ -384,17 +384,17 @@ window.KIT = (function () {
     (d.picks || []).forEach(function (p, pi) { seg(el('div', { class: 'seg' }, ctl(row, p.label)), p.options, picks[pi], function (v) { picks[pi] = v; draw(); }); });
     if (!cols && d.measures.length > 1) seg(el('div', { class: 'seg' }, ctl(row, 'Rank by')), d.measures, cur, function (v) { cur = v; draw(); });
     if (!row.children.length) row.remove();
-    function num(v) { return v >= 1e6 ? fk(v) : f0(v); }
+    function num(v) { return v >= 1e5 ? fk(v) : f0(v); }
     function draw() {
       body.replaceChildren();
       var rows = (d.picks ? d.sets[picks.join('|')] : d.rows).slice().sort(function (a, b) { return b[cur] - a[cur]; });
       if (cols) {
         var head = [{ h: '#', a: 'l', cls: 'rk' }, { h: d.name, a: 'l' }], at = {}, sorted = 2;
         cols.forEach(function (k) { if (k.id === cur) sorted = head.length; at[head.length] = k.id; head.push({ h: k.label, sort: true }); head.push({ h: '', a: 'l', cls: 'barc' }); });
-        var top = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, cols.map(function (k) { return r[k.id]; })); }));
+        var top = {}; cols.forEach(function (k) { top[k.id] = Math.max.apply(null, rows.map(function (r) { return r[k.id]; })) || 1; });   // each column on its own scale
         table(body, {
           show: d.show, sorted: sorted, onSort: function (i) { cur = at[i]; draw(); }, cols: head,
-          rows: rows.map(function (r, i) { var o = [i + 1, { t: r.name }]; cols.forEach(function (k) { o.push(num(r[k.id])); o.push({ bar: r[k.id] / top, w: 120 }); }); return o; })
+          rows: rows.map(function (r, i) { var o = [i + 1, { t: r.name }]; cols.forEach(function (k) { o.push(num(r[k.id])); o.push({ bar: r[k.id] / top[k.id], w: 120 }); }); return o; })
         });
         return;
       }
@@ -687,8 +687,9 @@ window.KIT = (function () {
     var plot = el('div', { class: 'plot' }, c), tv = el('div', null, c);
     function draw() {
       var M = d.measures.filter(function (x) { return x.id === cur; })[0], dp = M.dp, unit = M.unit || '';
+      function gap(g) { var r = Math.abs(g).toFixed(dp); return +r === 0 ? 'same' : (g > 0 ? '+' : '−') + r + (unit === '%' ? ' pts' : ''); }   // a gap that rounds to 0 reads "same", never "+0" or "−0"
       h3.textContent = M.title; plot.replaceChildren(); tv.replaceChildren();
-      tableView(tv, [d.rowLabel, d.groups[0].name, d.groups[1].name, 'Gap'], d.rows.map(function (s, i) { var g = M.a[i] - M.b[i]; return [s, M.a[i].toFixed(dp) + unit, M.b[i].toFixed(dp) + unit, (g > 0 ? '+' : '') + g.toFixed(dp)]; }));
+      tableView(tv, [d.rowLabel, d.groups[0].name, d.groups[1].name, 'Gap'], d.rows.map(function (s, i) { var g = M.a[i] - M.b[i]; return [s, M.a[i].toFixed(dp) + unit, M.b[i].toFixed(dp) + unit, gap(g)]; }));
       var W = plot.clientWidth, rh = 42, m = { t: 8, r: 78, b: 30, l: 58 }, H = m.t + m.b + rh * d.rows.length;
       var svg = sv('svg', { width: W, height: H, role: 'img', 'aria-label': M.label + ' of ' + d.groups[0].name.toLowerCase() + ' and ' + d.groups[1].name.toLowerCase() + ', by ' + d.rowLabel.toLowerCase() }, plot);
       var tk = ticks(Math.max.apply(null, M.a.concat(M.b))), top = tk[tk.length - 1], x0 = m.l, x1 = W - m.r, x = function (v) { return x0 + (x1 - x0) * v / top; };
@@ -699,9 +700,9 @@ window.KIT = (function () {
         sv('line', { x1: x(Math.min(a, b)), x2: x(Math.max(a, b)), y1: cy, y2: cy, stroke: '#C9D7EA', 'stroke-width': 5, 'stroke-linecap': 'round' }, gg);
         sv('circle', { cx: x(b), cy: cy, r: 7, fill: tok(d.groups[1].color), stroke: '#fff', 'stroke-width': 2 }, gg);
         sv('circle', { cx: x(a), cy: cy, r: 7, fill: tok(d.groups[0].color), stroke: '#fff', 'stroke-width': 2 }, gg);
-        sv('text', { x: x(Math.max(a, b)) + 14, y: cy + 4, class: 'lbl2' }, gg, (g > 0 ? '+' : '−') + Math.abs(g).toFixed(dp) + (unit === '%' ? ' pts' : ''));
+        sv('text', { x: x(Math.max(a, b)) + 14, y: cy + 4, class: 'lbl2' }, gg, gap(g));
         hov(sv('rect', { x: 0, y: cy - rh / 2, width: W, height: rh, class: 'hit' }, gg), function () {
-          return { t: s + ' · ' + M.label.toLowerCase(), r: [{ c: d.groups[0].color, v: a.toFixed(dp) + unit, l: d.groups[0].name }, { c: d.groups[1].color, v: b.toFixed(dp) + unit, l: d.groups[1].name }] };
+          return { t: s + ' · ' + M.label, r: [{ c: d.groups[0].color, v: a.toFixed(dp) + unit, l: d.groups[0].name }, { c: d.groups[1].color, v: b.toFixed(dp) + unit, l: d.groups[1].name }] };
         });
       });
     }
