@@ -74,6 +74,7 @@ List pulls, demos and feeds are recognised by /report-plan, which says which ste
 | 2026-12-10 | The page is built in two stages: a script makes the bare structured page from the plan, then the design stage works on that page. Pages are shown as a link, never as a file to download | Dona: structure first, pretty second. Keeping it out of /report-plan leaves that skill as it is |
 | 2026-12-14 | Every report uses the same fonts, colours and card design, for now. Which sections and visuals appear follows the data | Dona. It may change later |
 | 2026-12-14 | The workbook follows the final sports league workbook: Fill status, Summary, one tab per section, About | Dona: that workbook went through about 20 versions |
+| 2026-12-17 | The data-reports repo stays public. Everything in it can be read by anyone, so rule 2 has no exceptions | Dona |
 
 ## Dona's brain
 This repo is one of Dona's projects. Dona's brain is the repo partnerships-projects/donas-brain.
