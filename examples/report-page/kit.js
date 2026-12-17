@@ -1113,11 +1113,14 @@ window.KIT = (function () {
   };
 
   /* ---------- 23 top posts ---------- */
-  /* d: {platforms, all: false to leave out the "All" chip, filter: {label, key, options}, orders: [{id, label, unit}], big, unit, rank: true, whyLabel, show, posts}
+  /* d: {platforms, all: false to leave out the "All" chip, filter: {label, key, options}, orders: [{id, label, unit}] (an order no post has a figure for is left out), big, unit, rank: true, whyLabel, show, posts}
      a post: {h, plat, cap, [big]: n, and any of: x (times the creator's normal), badge, tier, pills: [text], rows: [[label, value]], why, url}. url: the post's address; without it "Open the post" is plain text, and with url: false the line is left out
      the big number is post[big] with its unit ("views" unless said). rank: the badge is the post's place in the chosen order */
   K.postCards = function (host, d) {
     var orders = d.orders || [{ id: 'views', label: 'Most views' }, { id: 'x', label: 'Furthest above normal' }], big = d.big || 'views', unit = d.unit || 'views';
+    // an order that no post has a figure for is left out, so the switch never shows a choice that changes nothing
+    var held = orders.filter(function (o) { return d.posts.some(function (p) { return p[o.id] != null; }); });
+    if (held.length) orders = held;
     var c = card(host, d.title), row = el('div', { class: 'row' }, c), plat = d.all === false ? d.platforms[0] : 'All', sort = orders[0].id, filt = 'All', open = false;
     if (d.filter) {
       var sel = el('select', { class: 'select', 'aria-label': d.filter.label }, ctl(row, d.filter.label));
